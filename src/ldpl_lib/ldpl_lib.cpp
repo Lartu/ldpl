@@ -1128,8 +1128,12 @@ double graphemedText::getNumber() const
 
 graphemedText graphemedText::substr(size_t from, size_t count)
 {
+    const size_t length = size();
+    if (from >= length || count == 0)
+        return "";
+
     regenerateGraphemeIndex();
-    count = from + count > size() ? size() - from : count;
+    count = std::min(count, length - from);
     return stringRep.substr(graphemeIndexMap[from], graphemeIndexMap[from + count] - graphemeIndexMap[from]);
 }
 
@@ -1146,13 +1150,35 @@ graphemedText &graphemedText::erase(size_t from, size_t count)
 
 graphemedText graphemedText::substr(size_t from)
 {
-    regenerateGraphemeIndex();
-    string new_text = "";
-    for (size_t i = from; i < size(); ++i)
+    return substr(from, size());
+}
+
+// Clamp to the text length before converting an LDPL number to an index.
+static size_t bounded_text_index(ldpl_number value, size_t limit)
+{
+    if (value.IsInteger())
     {
-        new_text += graphemeIndexMap[i];
+        const BigInt integer = value.internalIntegerValue();
+        if (integer <= 0)
+            return 0;
+        if (integer >= BigInt(to_string(limit)))
+            return limit;
+        return static_cast<size_t>(integer.to_long_long());
     }
-    return new_text;
+
+    const double number = value.internalFloatingValue();
+    if (!(number > 0))
+        return 0;
+    if (number >= static_cast<double>(limit))
+        return limit;
+    return static_cast<size_t>(number);
+}
+
+graphemedText substring(graphemedText text, ldpl_number from, ldpl_number count)
+{
+    const size_t length = text.size();
+    return text.substr(bounded_text_index(from, length),
+                       bounded_text_index(count, length));
 }
 
 graphemedText::graphemedText(const LdplNumber &num)

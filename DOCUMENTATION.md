@@ -2362,6 +2362,9 @@ PROCEDURE
 
 `SUBSTRING` copies a piece of text starting at a position you choose.
 Positions start at `0`. Use `LENGTH` to say how many characters to copy.
+If you start at or beyond the end, you get empty text. If the requested
+length goes past the end, you get the characters that are left. A negative
+position starts at `0`, and a length of zero or less gives empty text.
 
 **Syntax:**
 

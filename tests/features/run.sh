@@ -169,6 +169,24 @@ if [ "$actual_output" != "$expected_output" ]; then
     exit 1
 fi
 
+substring_binary="$temporary_directory/substring"
+"$compiler" "$test_directory/substring.ldpl" -o="$substring_binary"
+actual_output=$("$substring_binary")
+expected_output='ello
+[]
+[]
+[]
+好
+hel
+[]
+[]
+lo'
+if [ "$actual_output" != "$expected_output" ]; then
+    echo "Unexpected SUBSTRING output:" >&2
+    printf '%s\n' "$actual_output" >&2
+    exit 1
+fi
+
 reject_old_spelling() {
     statement=$1
     replacement=$2

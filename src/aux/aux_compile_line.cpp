@@ -1571,20 +1571,16 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                        state.where);
         return;
     }
-    if (line_like("IN $str-var SUBSTRING $expression FROM $expression LENGTH $expression",
+    if (line_like("IN $str-var SUBSTRING $expression FROM $num-expr LENGTH $num-expr",
                   tokens, state))
     {
         if (!in_procedure_section(state))
             badcode("IN/SUBSTRING statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code("joinvar_mutex.lock();");
-        state.add_code("joinvar = (graphemedText) " + get_c_expression(state, tokens[3]) + ";",
+        state.add_code(get_c_variable(state, tokens[1]) + " = substring(" +
+                           get_c_expression(state, tokens[3]) + ", " +
+                           get_c_expression(state, tokens[5]) + ", " +
+                           get_c_expression(state, tokens[7]) + ");",
                        state.where);
-        state.add_code(get_c_variable(state, tokens[1]) + " = joinvar.substr(((LdplNumber)" +
-                           get_c_expression(state, tokens[5]) + ").to_size_t(), ((LdplNumber)" +
-                           get_c_expression(state, tokens[7]) + ").to_size_t());",
-                       state.where);
-        state.add_code("joinvar_mutex.unlock();");
         return;
     }
     if (line_like("IN $str-var TRIM $str-expr", tokens, state))

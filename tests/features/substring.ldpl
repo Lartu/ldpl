@@ -1,0 +1,26 @@
+-- DATA --
+piece IS TEXT
+big IS NUMBER
+
+-- PROCEDURE --
+IN piece SUBSTRING "Hello there!" FROM 1 LENGTH 4
+PRINT piece
+IN piece SUBSTRING "" FROM 0 LENGTH 3
+PRINT "[" piece "]"
+IN piece SUBSTRING "hello" FROM 5 LENGTH 3
+PRINT "[" piece "]"
+IN piece SUBSTRING "hello" FROM 100 LENGTH 3
+PRINT "[" piece "]"
+IN piece SUBSTRING "你好" FROM 1 LENGTH 10
+PRINT piece
+IN piece SUBSTRING "hello" FROM -1 LENGTH 3
+PRINT piece
+IN piece SUBSTRING "hello" FROM 0 LENGTH -1
+PRINT "[" piece "]"
+
+SET big TO 1000000000 * 1000000000 * 1000000000
+IN piece SUBSTRING "hello" FROM big LENGTH 3
+PRINT "[" piece "]"
+IN piece STORE "hello"
+IN piece SUBSTRING piece FROM 3 LENGTH big
+PRINT piece
