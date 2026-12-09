@@ -64,9 +64,7 @@ void displayHelpInfo()
 #endif
     cout << "   -c                       Compile from standard input" << endl;
     cout << endl;
-    cout << " The LDPL handbook comes in Markdown and plain text."
-         << endl;
-    cout << " See DOCUMENTATION.md or DOCUMENTATION.txt at "
+    cout << " See the LDPL handbook (documentation.md) at "
             "\033[36;1mgithub.com/Lartu/ldpl\033[0m."
          << endl;
     cout << endl;

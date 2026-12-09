@@ -1,7 +1,6 @@
 # LDPL Documentation
-Complete single-file language guide and reference.
 
-This file is generated from the chapters in `docs/`. Run `docs/build-single-file.sh` after editing a chapter, then run `docs/build-text-file.rb` to refresh the plain-text edition.
+Complete single-file language guide and reference.
 
 ## Contents
 
