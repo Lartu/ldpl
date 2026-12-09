@@ -43,8 +43,9 @@ PREFIX := /usr/local
 endif
 
 # --- Makefile Data ---
-SOURCE = ldpl.cpp
-OUT = ldpl
+SOURCE = src/ldpl.cpp
+OUT = build/ldpl
+COMPILER_SOURCES = $(SOURCE) src/ldpl.h $(wildcard src/aux/*.cpp src/data_types/*.h src/libraries/*.h)
 LPMLOCATION = ~/ldpl/lpm/
 LDPLLIBLOCATION = /lib/ldpl
 
@@ -55,15 +56,17 @@ TEST_FLAGS = -Wall -std=gnu++11 -fpermissive -DVERSION=$(VERSION) -DVERSIONNAME=
 # --- Build Rules ---
 # Build LDPL
 all:
-	cd src && $(CXX) $(FLAGS) $(CROSS) $(SOURCE) -o $(OUT) $(LFLAGS)
 	mkdir -p build
-	mv src/$(OUT) build
+	$(CXX) $(FLAGS) $(CROSS) $(SOURCE) -o $(OUT) $(LFLAGS)
 
-.PHONY: test-compiler test-structures test-features test-expressions test
+$(OUT): makefile $(COMPILER_SOURCES)
+	$(MAKE) all
+
+.PHONY: all clean install uninstall test-compiler test-structures test-features test-expressions test
 
 test-compiler:
 	mkdir -p build
-	cd src && $(CXX) $(TEST_FLAGS) $(SOURCE) -o ../build/ldpl-test
+	$(CXX) $(TEST_FLAGS) $(SOURCE) -o build/ldpl-test
 
 test-structures: test-compiler
 	sh tests/structures/run.sh ./build/ldpl-test
@@ -80,13 +83,12 @@ test: test-structures test-features test-expressions
 clean:
 	rm -rf build
 
-install: build/ldpl
-	install -d $(DESTDIR)$(PREFIX)/bin/
-	install -m 755 build/ldpl $(DESTDIR)$(PREFIX)/bin/
-	install -d $(DESTDIR)$(PREFIX)/lib/ldpl
-	install src/ldpl_lib/ldpl_lib.cpp $(DESTDIR)$(PREFIX)$(LDPLLIBLOCATION)
-	install src/ldpl_lib/BigInt.hpp $(DESTDIR)$(PREFIX)$(LDPLLIBLOCATION)
+install: $(OUT)
+	install -d "$(DESTDIR)$(PREFIX)/bin"
+	install -d "$(DESTDIR)$(PREFIX)$(LDPLLIBLOCATION)"
+	install -m 755 $(OUT) "$(DESTDIR)$(PREFIX)/bin/"
+	install -m 644 src/ldpl_lib/ldpl_lib.cpp src/ldpl_lib/BigInt.hpp "$(DESTDIR)$(PREFIX)$(LDPLLIBLOCATION)/"
 	
 uninstall:
-	rm $(DESTDIR)$(PREFIX)/bin/ldpl
-	rm -rf $(DESTDIR)$(PREFIX)$(LDPLLIBLOCATION)
+	rm "$(DESTDIR)$(PREFIX)/bin/ldpl"
+	rm -rf "$(DESTDIR)$(PREFIX)$(LDPLLIBLOCATION)"
