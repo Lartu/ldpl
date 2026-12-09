@@ -2027,7 +2027,9 @@ IN <NUMBER-VAR> EXECUTE AND STORE EXIT CODE OF <TEXT or TEXT-VAR>
 
 ## `ACCEPT _ UNTIL EOF`
 
-The `ACCEPT UNTIL EOF` statement accepts input from standard input until an EOF state is reached and stores all data gathered in TEXT-VAR.
+`ACCEPT UNTIL EOF` reads all the remaining input into a text variable.
+It keeps blank lines and the final line break, if there is one. If there
+is nothing left to read, you get empty text.
 
 **Syntax:**
 

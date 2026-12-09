@@ -126,6 +126,21 @@ if [ "$actual_output" != "$expected_output" ]; then
     exit 1
 fi
 
+eof_binary="$temporary_directory/accept-until-eof"
+printf '%s\n' 'DATA:' '    input IS TEXT' 'PROCEDURE' \
+    '    ACCEPT input UNTIL EOF' '    DISPLAY input' |
+    "$compiler" -c -o="$eof_binary"
+
+check_accept_until_eof() {
+    printf '%b' "$1" > "$temporary_directory/eof.input"
+    "$eof_binary" < "$temporary_directory/eof.input" > "$temporary_directory/eof.actual"
+    cmp "$temporary_directory/eof.input" "$temporary_directory/eof.actual"
+}
+
+check_accept_until_eof '\nHello\r\n\n你好\n\n'
+check_accept_until_eof 'Hello\n你好'
+check_accept_until_eof ''
+
 file_binary="$temporary_directory/file-recovery"
 "$compiler" "$test_directory/file-recovery.ldpl" -o="$file_binary"
 file_directory="$temporary_directory/file-test"

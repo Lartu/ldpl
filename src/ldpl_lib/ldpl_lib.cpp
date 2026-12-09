@@ -1518,17 +1518,16 @@ void accept_input(ldpl_text &destination)
 
 string input_until_eof()
 {
-    stringstream full;
-    string s = "";
-    bool firstLine = true;
-    while (getline(cin, s))
+    string input;
+    string line;
+    while (getline(cin, line))
     {
-        if (!firstLine)
-            s = "\n" + s;
-        firstLine = false;
-        full << s;
+        input += line;
+        // getline takes out the newline. Put it back if it read one.
+        if (!cin.eof())
+            input += '\n';
     }
-    return full.str();
+    return input;
 }
 
 bool num_equal(ldpl_number a, ldpl_number b)
