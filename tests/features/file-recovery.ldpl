@@ -1,0 +1,42 @@
+DATA:
+    arguments IS NUMBER
+    missing-path IS TEXT
+    output-path IS TEXT
+    contents IS TEXT
+
+PROCEDURE
+    IN arguments GET LENGTH OF argv
+    IF arguments = 2 THEN
+        TRY
+            WRITE "This write should fail at close." TO FILE argv:1
+            PRINT "unexpected buffered write"
+        ON ERROR
+            PRINT "caught buffered write " errorcode
+        END TRY
+    END IF
+
+    IN missing-path JOIN argv:0 "/missing/notes.txt"
+    IN output-path JOIN argv:0 "/notes.txt"
+
+    TRY
+        WRITE "hello" TO FILE missing-path
+        PRINT "unexpected write"
+    ON ERROR
+        PRINT "caught write " errorcode
+    END TRY
+
+    TRY
+        APPEND "hello" TO FILE missing-path
+        PRINT "unexpected append"
+    ON ERROR
+        PRINT "caught append " errorcode
+    END TRY
+
+    IN errorcode STORE 99
+    WRITE "hello" TO FILE output-path
+    PRINT "write " errorcode errortext
+    IN errorcode STORE 99
+    APPEND ", Ludiplis!" TO FILE output-path
+    PRINT "append " errorcode errortext
+    IN contents LOAD FILE output-path
+    PRINT contents

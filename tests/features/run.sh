@@ -116,6 +116,32 @@ if [ "$actual_output" != "$expected_output" ]; then
     exit 1
 fi
 
+file_binary="$temporary_directory/file-recovery"
+"$compiler" "$test_directory/file-recovery.ldpl" -o="$file_binary"
+file_directory="$temporary_directory/file-test"
+mkdir "$file_directory"
+actual_output=$("$file_binary" "$file_directory")
+expected_output='caught write 1
+caught append 1
+write 0
+append 0
+hello, Ludiplis!'
+if [ "$actual_output" != "$expected_output" ]; then
+    echo "Unexpected file recovery output:" >&2
+    printf '%s\n' "$actual_output" >&2
+    exit 1
+fi
+
+if [ -c /dev/full ]; then
+    actual_output=$("$file_binary" "$file_directory" /dev/full)
+    if [ "$actual_output" != "caught buffered write 2
+$expected_output" ]; then
+        echo "Expected the buffered write failure to be reported:" >&2
+        printf '%s\n' "$actual_output" >&2
+        exit 1
+    fi
+fi
+
 reject_old_spelling() {
     statement=$1
     replacement=$2

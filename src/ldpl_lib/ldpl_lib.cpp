@@ -1269,9 +1269,6 @@ mutex mutex_map_mutex;
 // Time
 mutex ldpl_time_mutex;
 time_t ldpl_time;
-// File Streams
-mutex file_writing_stream_mutex;
-ofstream file_writing_stream;
 // Text join in global var
 mutex joinvar_mutex;
 ldpl_text joinvar; // Generic temporary use text variable
@@ -1782,16 +1779,18 @@ bail:
 // Used by append_ and write_.
 void save_to_file(graphemedText filename, graphemedText content, ios_base::openmode mode)
 {
-    file_writing_stream_mutex.lock();
-    file_writing_stream.open(expandHomeDirectory(filename.str_rep()), mode);
-    if (!file_writing_stream.is_open())
+    static mutex file_write_mutex;
+    lock_guard<mutex> lock(file_write_mutex);
+    ofstream file(expandHomeDirectory(filename.str_rep()), mode);
+    if (!file.is_open())
     {
         VAR_ERRORTEXT = "Could not open " + filename;
         VAR_ERRORCODE = 1;
         return;
     }
-    file_writing_stream << content;
-    if (file_writing_stream.bad())
+    file << content;
+    file.close(); // A buffered write can fail when the file is closed.
+    if (!file)
     {
         VAR_ERRORTEXT = "Could not write to " + filename;
         VAR_ERRORCODE = 2;
@@ -1799,8 +1798,6 @@ void save_to_file(graphemedText filename, graphemedText content, ios_base::openm
     }
     VAR_ERRORTEXT = "";
     VAR_ERRORCODE = 0;
-    file_writing_stream.close();
-    file_writing_stream_mutex.unlock();
 }
 
 void append_to_file(graphemedText filename, graphemedText content)

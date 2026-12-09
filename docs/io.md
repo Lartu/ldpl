@@ -146,12 +146,10 @@ WRITE "Hello there!" TO FILE "hello.txt"
 
 **Error Codes:**
 
-If the WRITE operation should fail, the `ERRORCODE` and `ERRORTEXT` variables will be set to the following values:
-
-* `ERRORCODE`: 1
-* `ERRORTEXT`: "Could not open '&lt;filename&gt;'"
-* `ERRORCODE`: 2
-* `ERRORTEXT`: "Could not write to '&lt;filename&gt;'"
+`ERRORCODE` is `1` if LDPL can't open the file and `2` if writing or
+closing it fails. `ERRORTEXT` names the file. Check the error with `TRY`
+or try again with a different path. A successful write clears both error
+variables.
 
 ## `APPEND _ TO FILE _`
 
@@ -178,9 +176,4 @@ How are you?
 
 **Error Codes:**
 
-If the APPEND operation should fail, the `ERRORCODE` and `ERRORTEXT` variables will be set to the following values:
-
-* `ERRORCODE`: 1
-* `ERRORTEXT`: "Could not open '&lt;filename&gt;'"
-* `ERRORCODE`: 2
-* `ERRORTEXT`: "Could not write to '&lt;filename&gt;'"
+`APPEND` uses the same error codes as `WRITE`.
