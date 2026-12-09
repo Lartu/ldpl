@@ -2,7 +2,7 @@
 <p align="center">
   <img src="images/ldpl-4.0-logo-white-stroke.png" alt="LDPL">
   <br><br>
-  <img src="https://img.shields.io/badge/last_release-5.1.0_'Groovy_Gualicho'-green.svg">
+  <a href="https://github.com/Lartu/ldpl/releases"><img src="https://img.shields.io/badge/LDPL-releases-green.svg" alt="LDPL releases"></a>
   <img src="https://img.shields.io/badge/license-Apache_2.0-orange">
   <!--<img src="https://github.com/Lartu/ldpl/actions/workflows/clang-format-check.yml/badge.svg">-->
   <a href="https://t.me/ldpllang"><img src="https://img.shields.io/badge/-LDPL_on_Telegram-red?color=blue&logo=telegram&logoColor=white"></a>
@@ -14,7 +14,7 @@ it uses plain-English syntax and supports Unicode natively!
 
 This repository contains the [source code](https://github.com/Lartu/ldpl/tree/master/src)
 and [releases](https://github.com/Lartu/ldpl/releases) of the LDPL compiler, along with
-the full documentation and the complete LDPL website.
+the full documentation and the [source for the LDPL homepage](website/index.html).
 
 ```ldpl
 # Hello There Example
@@ -37,19 +37,16 @@ and makes both procedural and parallel programming straightforward.
 LDPL is a full-fledged language that has been battle-tested in production systems.
 
 > [!IMPORTANT]
-> LDPL 5.2, the current development version, is stable and up to date. The rest of this repository, however, still needs a bit of tidying up.
-> I am actively working on it, and you can expect things to improve over the coming days!
+> LDPL 5.2, *Happy Harpymimus*, is the version we're working on here.
+> If you're following the handbook in this repository, build from this checkout so the examples and compiler match.
 >
-> **What needs to be done**
-> - ~Improve and update the documentation; ship it with the project and drop the ReadTheDocs dependency.~
-> - ~Remove MkDocs, Snapcraft, and any other unused build/publish tooling.~
-> - Update all README files.
-> - Update the LDPL website to reflect this.
-> - Consolidate the documentation and the website into this repository so everything lives in one place.
+> **A bit of tidying up**
 >
-> Version 5.1, the previous release, has a number of known issues. Please build and use 5.2 whenever possible.
->
-> _Lartu (Last updated: July 4th, 2026)_
+> - [x] Ship the handbook with the project in Markdown and plain text.
+> - [x] Retire the old ReadTheDocs, MkDocs, and Snapcraft setup.
+> - [x] Keep the handbook and homepage source together in this repository.
+> - [x] Point the README and homepage source to the handbook.
+> - [ ] Add more little programs to try after the greeting above.
 
 ## LDPL Philosophy
 
@@ -82,8 +79,9 @@ The complete LDPL documentation is included as a single [Markdown edition](DOCUM
 
 ![Learning Dinosaur](images/reference-logo.png)
 
-> [!IMPORTANT]
-> The examples will be linked here soon — we are working on it!
+If this is your first time, try [your first program](DOCUMENTATION.md#your-first-program).
+When you're ready for two files, the [modules chapter](DOCUMENTATION.md#modules)
+has a greeting you can split into a little library and a program that uses it.
 
 ## How to use this compiler
 
