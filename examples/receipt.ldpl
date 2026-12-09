@@ -1,0 +1,38 @@
+STRUCTURE Item
+    name IS TEXT
+    price IS NUMBER
+    quantity IS NUMBER
+END STRUCTURE
+
+-- DATA --
+basket IS LIST OF Item
+item IS Item
+subtotal IS NUMBER
+total IS NUMBER
+
+-- PROCEDURE --
+PUSH MAKE-ITEM("Apples", 2.50, 3) TO basket
+PUSH MAKE-ITEM("Tea", 4.25, 2) TO basket
+PUSH MAKE-ITEM("Bread", 3, 1) TO basket
+
+PRINT "Your basket"
+FOR EACH item IN basket DO
+    SET subtotal TO item:price * item:quantity
+    SET total TO total + subtotal
+    PRINT item:name " x " item:quantity " = " subtotal
+REPEAT
+PRINT "Total = " total
+
+SUB-PROCEDURE MAKE-ITEM RETURNS Item
+PARAMETERS:
+    name IS TEXT
+    price IS NUMBER
+    quantity IS NUMBER
+LOCAL DATA:
+    result IS Item
+PROCEDURE
+    IN result:name STORE name
+    IN result:price STORE price
+    IN result:quantity STORE quantity
+    RETURN result
+END SUB-PROCEDURE

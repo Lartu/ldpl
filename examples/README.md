@@ -33,3 +33,25 @@ so `raptor` and `raptor!` are two different entries.
 The words go into a list first. Then each word becomes a key in a map,
 and its count goes up every time the word appears. Try changing the last
 `PRINT` to show the count before the word.
+
+## A little receipt
+
+[Receipt](receipt.ldpl) prints a shopping list with the cost of each line
+and the total. Try it from the root of the repository.
+
+```sh
+ldpl examples/receipt.ldpl
+./examples/receipt-bin
+```
+
+```text
+Your basket
+Apples x 3 = 7.5
+Tea x 2 = 8.5
+Bread x 1 = 3
+Total = 19
+```
+
+Each `Item` keeps a name, a price, and a quantity together. `MAKE-ITEM`
+builds one item and hands it back to `PUSH`, which puts it in the basket.
+Try adding a fourth `PUSH` for something you'd put in your own basket.

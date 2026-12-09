@@ -76,6 +76,7 @@ When you're ready for two files, the [modules chapter](DOCUMENTATION.md#modules)
 has a greeting you can split into a little library and a program that uses it.
 For a small program that does something with your own files, try the
 [word tally](examples/README.md#word-tally).
+If you're curious about structures, try [a little receipt](examples/README.md#a-little-receipt).
 
 ## How to use this compiler
 
