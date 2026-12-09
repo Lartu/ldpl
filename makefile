@@ -59,19 +59,19 @@ all:
 	mkdir -p build
 	mv src/$(OUT) build
 
-test-structures:
+.PHONY: test-compiler test-structures test-features test-expressions test
+
+test-compiler:
 	mkdir -p build
 	cd src && $(CXX) $(TEST_FLAGS) $(SOURCE) -o ../build/ldpl-test
+
+test-structures: test-compiler
 	sh tests/structures/run.sh ./build/ldpl-test
 
-test-features:
-	mkdir -p build
-	cd src && $(CXX) $(TEST_FLAGS) $(SOURCE) -o ../build/ldpl-test
+test-features: test-compiler
 	sh tests/features/run.sh ./build/ldpl-test
 
-test-expressions:
-	mkdir -p build
-	cd src && $(CXX) $(TEST_FLAGS) $(SOURCE) -o ../build/ldpl-test
+test-expressions: test-compiler
 	sh tests/expressions/run.sh ./build/ldpl-test
 
 test: test-structures test-features test-expressions

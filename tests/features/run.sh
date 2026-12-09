@@ -1,10 +1,20 @@
 #!/bin/sh
 set -eu
 
-compiler="${1:-./build/ldpl-test}"
+compiler=$(command -v "${1:-./build/ldpl-test}")
+case $compiler in
+    /*) ;;
+    *) compiler="$PWD/$compiler" ;;
+esac
 test_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 temporary_directory=$(mktemp -d "${TMPDIR:-/tmp}/ldpl-features.XXXXXX")
+case $temporary_directory in
+    /*) ;;
+    *) temporary_directory="$PWD/$temporary_directory" ;;
+esac
 trap 'rm -rf "$temporary_directory"' EXIT HUP INT TERM
+# The compiler writes its generated C++ in the current directory.
+cd "$temporary_directory"
 
 binary="$temporary_directory/all-features"
 "$compiler" "$test_directory/all-features.ldpl" -o="$binary"
