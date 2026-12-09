@@ -106,7 +106,8 @@ static void predeclare_subprocedure_signatures(const vector<string> &lines,
             continue;
         }
         vector<string> tokens;
-        tokenize(line, tokens, state.where, true, ' ');
+        code_location declaration_location{state.where.current_file, static_cast<int>(i + 1)};
+        tokenize(line, tokens, declaration_location, true, ' ');
         // A quote can contain lines that look like sub-procedure declarations.
         const bool starts_quote =
             tokens.size() == 4 && tokens[0] == "IN" &&
@@ -132,7 +133,7 @@ static void predeclare_subprocedure_signatures(const vector<string> &lines,
         if (state.subprocedure_returns.count(name) > 0 ||
             state.predeclared_subprocedure_parameters.count(name) > 0)
             badcode("Duplicate declaration for SUB-PROCEDURE \"" + name + "\"",
-                    {state.where.current_file, static_cast<int>(i + 1)});
+                    declaration_location);
 
         vector<unsigned int> return_type{0};
         if (tokens.size() > 2)
@@ -140,7 +141,7 @@ static void predeclare_subprocedure_signatures(const vector<string> &lines,
             if (tokens[2] != "RETURNS" ||
                 !parse_declared_type(tokens, 3, tokens.size(), state, return_type))
                 badcode("Malformed return type for SUB-PROCEDURE \"" + name + "\"",
-                        {state.where.current_file, static_cast<int>(i + 1)});
+                        declaration_location);
         }
         state.subprocedure_returns[name] = return_type;
 
@@ -152,7 +153,8 @@ static void predeclare_subprocedure_signatures(const vector<string> &lines,
             string section_line = lines[j];
             trim(section_line);
             vector<string> section_tokens;
-            tokenize(section_line, section_tokens, state.where, true, ' ');
+            code_location section_location{state.where.current_file, static_cast<int>(j + 1)};
+            tokenize(section_line, section_tokens, section_location, true, ' ');
             if ((section_tokens.size() == 1 &&
                  section_tokens[0] == "PARAMETERS:") ||
                 (section_tokens.size() == 3 && section_tokens[0] == "--" &&
@@ -163,7 +165,8 @@ static void predeclare_subprocedure_signatures(const vector<string> &lines,
                     string parameter_line = lines[j];
                     trim(parameter_line);
                     vector<string> parameter_tokens;
-                    tokenize(parameter_line, parameter_tokens, state.where, true, ' ');
+                    code_location parameter_location{state.where.current_file, static_cast<int>(j + 1)};
+                    tokenize(parameter_line, parameter_tokens, parameter_location, true, ' ');
                     if (parameter_tokens.empty()) continue;
                     if ((parameter_tokens.size() == 1 &&
                          parameter_tokens[0] == "PROCEDURE") ||
@@ -176,7 +179,7 @@ static void predeclare_subprocedure_signatures(const vector<string> &lines,
                     if (parameter_tokens.size() < 3 || parameter_tokens[1] != "IS")
                         badcode("Malformed parameter declaration in SUB-PROCEDURE \"" +
                                     name + "\"",
-                                {state.where.current_file, static_cast<int>(j + 1)});
+                                parameter_location);
                     vector<unsigned int> parameter_type;
                     size_t type_begin = 2;
                     bool reference = false;
@@ -190,7 +193,7 @@ static void predeclare_subprocedure_signatures(const vector<string> &lines,
                                              parameter_type))
                         badcode("Unknown parameter type in SUB-PROCEDURE \"" + name +
                                     "\"",
-                                {state.where.current_file, static_cast<int>(j + 1)});
+                                parameter_location);
                     parameter_types.push_back(parameter_type);
                     parameter_references.push_back(reference);
                 }

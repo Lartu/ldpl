@@ -74,4 +74,28 @@ reject_case invalid-return-type.ldpl "RETURN expression doesn't match"
 reject_case invalid-missing-return.ldpl "must contain RETURN with a value"
 reject_case invalid-reference.ldpl "must be a mutable variable"
 
+reject_line() {
+    source=$1
+    line=$2
+    diagnostic="$temporary_directory/line.err"
+    if printf '%s\n' "$source" | "$compiler" -c -r > /dev/null 2> "$diagnostic"; then
+        echo "Expected a syntax error on line $line" >&2
+        exit 1
+    fi
+    if ! grep -F "standard input:$line" "$diagnostic" > /dev/null; then
+        echo "Wrong line number for syntax error:" >&2
+        cat "$diagnostic" >&2
+        exit 1
+    fi
+}
+
+reject_line '-- PROCEDURE --
+PRINT "A good line"
+PRINT "An unfinished string' 3
+
+reject_line '-- PROCEDURE --
+SUB GREET
+PARAMETERS:
+name IS "An unfinished string' 4
+
 echo "Expressions and returning procedure tests passed."
