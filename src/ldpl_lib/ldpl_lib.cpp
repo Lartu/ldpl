@@ -20,6 +20,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
+#include <random>
 #include <stdexcept>
 #include <string>
 #include <sys/wait.h>
@@ -1699,15 +1700,12 @@ ExecResult exec(const char *cmd)
 }
 */
 
-#include <random>
-
 ldpl_number get_random()
 {
-    random_device rd;
-    mt19937 mt(rd());
-    uniform_real_distribution<double> dist(0.0, 1.0);
-    ldpl_number r = (ldpl_number)dist(mt);
-    return r;
+    // Seed once per thread so repeated draws reuse the same generator.
+    static thread_local mt19937 generator(random_device{}());
+    uniform_real_distribution<double> distribution(0.0, 1.0);
+    return distribution(generator);
 }
 
 string expandHomeDirectory(const string &filename)
