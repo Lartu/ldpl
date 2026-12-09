@@ -55,6 +55,8 @@ run_case external.ldpl "From C++ 7
 26
 From C++ and LDPL! Rawrrr!"
 run_case containers-regression.ldpl "12"
+run_case remove-element.ldpl "3
+first last"
 reject_case invalid-field.ldpl 'Structure "PERSON" has no field named "MISSING"'
 reject_case invalid-copy.ldpl "COPY requires matching structure or collection types"
 

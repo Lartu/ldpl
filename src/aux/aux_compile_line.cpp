@@ -1843,16 +1843,9 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         if (!in_procedure_section(state))
             badcode("REMOVE ELEMENT AT statement outside PROCEDURE section",
                     state.where);
-        // C++ Code
-        state.add_code("if(" + get_c_variable(state, tokens[5]) +
-                           ".inner_collection.size() > ((LdplNumber)" +
-                           get_c_expression(state, tokens[3]) + ").to_size_t())",
+        state.add_code("remove_list_element(" + get_c_variable(state, tokens[5]) +
+                           ", " + get_c_expression(state, tokens[3]) + ");",
                        state.where);
-        state.add_code(
-            get_c_variable(state, tokens[5]) + ".inner_collection.erase(" +
-                get_c_variable(state, tokens[5]) + ".inner_collection.begin() + ((LdplNumber)" +
-                get_c_expression(state, tokens[3]) + ").to_size_t());",
-            state.where);
         return;
     }
     if (line_like("IN $str-list SPLIT $expression BY $expression", tokens, state))

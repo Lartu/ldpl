@@ -1128,8 +1128,8 @@ graphemedText graphemedText::substr(size_t from)
     return substr(from, size());
 }
 
-// Clamp to the text length before converting an LDPL number to an index.
-static size_t bounded_text_index(ldpl_number value, size_t limit)
+// Clamp to the limit before converting an LDPL number to an index.
+static size_t bounded_index(ldpl_number value, size_t limit)
 {
     if (value.IsInteger())
     {
@@ -1149,11 +1149,19 @@ static size_t bounded_text_index(ldpl_number value, size_t limit)
     return static_cast<size_t>(number);
 }
 
+// Return the length when there is no element at this position.
+static size_t index_or_end(ldpl_number position, size_t length)
+{
+    if ((!position.IsInteger() && !std::isfinite(position.internalFloatingValue())) ||
+        position < 0)
+        return length;
+    return bounded_index(position, length);
+}
+
 graphemedText substring(graphemedText text, ldpl_number from, ldpl_number count)
 {
     const size_t length = text.size();
-    return text.substr(bounded_text_index(from, length),
-                       bounded_text_index(count, length));
+    return text.substr(bounded_index(from, length), bounded_index(count, length));
 }
 
 graphemedText::graphemedText(const LdplNumber &num)
@@ -1351,6 +1359,15 @@ T &ldpl_list<T>::operator[](ldpl_number i)
         exit(1);
     }
     return inner_collection[i.to_size_t()];
+}
+
+template <typename T>
+void remove_list_element(ldpl_list<T> &list, ldpl_number position)
+{
+    auto &items = list.inner_collection;
+    const size_t index = index_or_end(position, items.size());
+    if (index < items.size())
+        items.erase(items.begin() + index);
 }
 
 template <typename T>
@@ -1577,9 +1594,8 @@ void join(const graphemedText &a, const graphemedText &b, graphemedText &c)
 graphemedText charat(graphemedText text, ldpl_number position)
 {
     const size_t length = text.size();
-    const size_t index = bounded_text_index(position, length);
-    if ((!position.IsInteger() && !std::isfinite(position.internalFloatingValue())) ||
-        position < 0 || index == length)
+    const size_t index = index_or_end(position, length);
+    if (index == length)
     {
         VAR_ERRORCODE = 1;
         VAR_ERRORTEXT = "There is no character at that position.";

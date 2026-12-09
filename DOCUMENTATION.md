@@ -2840,7 +2840,10 @@ DELETE LAST ELEMENT OF <LIST>
 
 ## `REMOVE ELEMENT AT _ FROM _`
 
-The `REMOVE ELEMENT AT - FROM` statement deletes the element at the specified index from a LIST. If the index is out of bounds, this statement does nothing.
+`REMOVE ELEMENT AT` removes an item from a list by its position. The
+first item is at `0`. A positive position with a decimal part is rounded
+down. If the position is negative or past the last item, the list stays
+as it is.
 
 **Syntax:**
 

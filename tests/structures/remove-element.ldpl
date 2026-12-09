@@ -1,0 +1,19 @@
+-- DATA --
+lists IS LIST OF LIST OF TEXT
+position IS NUMBER
+length IS NUMBER
+
+-- PROCEDURE --
+PUSH LIST TO lists
+REMOVE ELEMENT AT 0 FROM lists:0
+PUSH "first" TO lists:0
+PUSH "middle" TO lists:0
+PUSH "last" TO lists:0
+REMOVE ELEMENT AT -0.5 FROM lists:0
+REMOVE ELEMENT AT 3 FROM lists:0
+SET position TO 1000000000 * 1000000000 * 1000000000
+REMOVE ELEMENT AT position FROM lists:0
+IN length GET LENGTH OF lists:0
+PRINT length
+REMOVE ELEMENT AT 1.5 FROM lists:0
+PRINT lists:0:0 " " lists:0:1
