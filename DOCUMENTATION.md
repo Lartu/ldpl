@@ -2283,7 +2283,9 @@ IN <TEXT-VAR> GET ASCII CHARACTER <NUMBER or NUMBER-VAR>
 
 ## `IN _ GET CHARACTER CODE OF _`
 
-The `GET CHARACTER CODE OF` statement stores the ASCII code of the character passed in TEXT or TEXT-VAR in NUMBER-VAR. Will fail if the length of the string passed in TEXT or TEXT-VAR is not 1.
+`GET CHARACTER CODE OF` gives you the ASCII code of one character. For
+example, the code for `"A"` is `65`. A successful lookup clears
+`ERRORCODE` and `ERRORTEXT`.
 
 **Syntax:**
 
@@ -2291,15 +2293,10 @@ The `GET CHARACTER CODE OF` statement stores the ASCII code of the character pas
 IN <NUMBER-VAR> GET CHARACTER CODE OF <TEXT or TEXT-VAR>
 ```
 
-**Error Codes:**
-
-Multi-byte characters \(like emojis and non-ASCII characters\) cannot be parsed by this statement. When trying to do so, the operation will fail and the following values will be returned into the `ERRORCODE` and `ERRORTEXT` variables:
-
-* `ERRORCODE`: 1
-* `ERRORTEXT`: "Multibyte character received \(probably UTF-8\). Can't be parsed into a single number."
-
-> [!WARNING]
-> Always use the `ERRORCODE` variable to check if the operation was successful or not. Do **not** use `ERRORTEXT` for anything else than displaying the error found, as its contents may change in future releases of LDPL.
+If you give it empty text, several characters, or a character outside
+ASCII, it gives you `-1` and sets `ERRORCODE` to `1`. You can handle this
+with [`TRY`](#safe-error-handling) and display `ERRORTEXT` to explain
+what happened.
 
 
 ## `IN _ STORE QUOTE`

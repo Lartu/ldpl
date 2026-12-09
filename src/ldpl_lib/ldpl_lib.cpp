@@ -1532,21 +1532,18 @@ graphemedText str_replace(string s, string find, string replace)
     return result;
 }
 
-ldpl_number get_char_num(graphemedText chr)
+ldpl_number get_char_num(const graphemedText &character)
 {
-    int length = chr.str_rep().size();
-    if (length != 1)
+    const string bytes = character.str_rep();
+    if (bytes.size() != 1 || static_cast<unsigned char>(bytes[0]) > 127)
     {
-        VAR_ERRORTEXT =
-            "Multibyte character received (probably UTF-8). Can't be parsed into a "
-            "single number.";
+        VAR_ERRORTEXT = "Expected one ASCII character.";
         VAR_ERRORCODE = 1;
         return -1;
     }
     VAR_ERRORTEXT = "";
     VAR_ERRORCODE = 0;
-    ldpl_number ord = (unsigned char)chr.str_rep()[0];
-    return ord;
+    return static_cast<int>(static_cast<unsigned char>(bytes[0]));
 }
 
 graphemedText getAsciiChar(ldpl_number value)

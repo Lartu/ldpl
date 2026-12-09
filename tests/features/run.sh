@@ -331,6 +331,21 @@ reject_old_spelling 'GET YEAR IN year' 'Write: IN YEAR GET YEAR'
 reject_old_spelling 'STORE TRIMMED QUOTE IN message' 'Write: IN MESSAGE STORE TRIMMED QUOTE'
 reject_old_spelling 'EXECUTE "pwd" AND STORE OUTPUT IN text' 'Write: IN TEXT EXECUTE AND STORE OUTPUT OF "pwd"'
 
+ascii_binary="$temporary_directory/character-code"
+"$compiler" "$test_directory/character-code.ldpl" -o="$ascii_binary"
+actual_output=$(printf '\377' | "$ascii_binary")
+expected_output='65 0
+-1 1
+-1 1
+-1 1
+0 0
+-1 1'
+if [ "$actual_output" != "$expected_output" ]; then
+    echo "Unexpected GET CHARACTER CODE output:" >&2
+    printf '%s\n' "$actual_output" >&2
+    exit 1
+fi
+
 search_binary="$temporary_directory/text-search"
 "$compiler" "$test_directory/text-search.ldpl" -o="$search_binary"
 actual_output=$("$search_binary")

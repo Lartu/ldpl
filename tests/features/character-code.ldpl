@@ -1,0 +1,25 @@
+-- DATA --
+character IS TEXT
+code IS NUMBER
+
+-- PROCEDURE --
+IN code GET CHARACTER CODE OF "A"
+PRINT code " " errorcode
+IN code GET CHARACTER CODE OF ""
+PRINT code " " errorcode
+IN code GET CHARACTER CODE OF "AB"
+PRINT code " " errorcode
+TRY
+    IN code GET CHARACTER CODE OF "é"
+    PRINT "unexpected success"
+ON ERROR
+    PRINT code " " errorcode
+END TRY
+IN errorcode STORE 99
+IN errortext STORE "previous error"
+IN character GET ASCII CHARACTER 0
+IN code GET CHARACTER CODE OF character
+PRINT code " " errorcode errortext
+ACCEPT character UNTIL EOF
+IN code GET CHARACTER CODE OF character
+PRINT code " " errorcode
