@@ -1976,8 +1976,9 @@ PRINT "Hello, " nameVariable "! This is a number -> " 89.1 " :)"
 ## `ACCEPT _`
 
 `ACCEPT` reads one line into a variable. For `TEXT`, you get the line
-without its ending line break. A blank line is valid text. For `NUMBER`,
-LDPL asks again if the whole line cannot be read as a number.
+without its ending line break, whether the input uses `LF` or `CRLF`.
+A blank line is valid text. For `NUMBER`, LDPL asks again if the whole
+line cannot be read as a number.
 
 If the input closes before a usable line arrives, the variable keeps
 its previous value. `ACCEPT` sets `ERRORCODE` to `1` and explains what

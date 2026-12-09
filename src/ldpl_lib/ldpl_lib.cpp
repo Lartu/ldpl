@@ -1397,6 +1397,9 @@ static bool read_input_line(string &line)
 {
     if (getline(cin, line))
     {
+        // getline consumes LF. Remove the CR as well when the line ended in CRLF.
+        if (!cin.eof() && !line.empty() && line.back() == '\r')
+            line.pop_back();
         VAR_ERRORCODE = 0;
         VAR_ERRORTEXT = "";
         return true;

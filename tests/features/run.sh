@@ -150,6 +150,21 @@ if [ "$actual_output" != "$expected_output" ]; then
     exit 1
 fi
 
+actual_output=$(printf '3.5\r\nAda\r\n' | "$input_binary")
+expected_output='number 3.5 0
+text [Ada] 0
+end of input 1
+number kept 3.5'
+if [ "$actual_output" != "$expected_output" ]; then
+    echo "Unexpected ACCEPT output with CRLF input:" >&2
+    printf '%s\n' "$actual_output" >&2
+    exit 1
+fi
+
+actual_output=$(printf '3.5\nAda\r' | "$input_binary")
+expected_output=$(printf 'number 3.5 0\ntext [Ada\r] 0\nend of input 1\nnumber kept 3.5')
+test "$actual_output" = "$expected_output"
+
 eof_binary="$temporary_directory/accept-until-eof"
 printf '%s\n' 'DATA:' '    input IS TEXT' 'PROCEDURE' \
     '    ACCEPT input UNTIL EOF' '    DISPLAY input' |
