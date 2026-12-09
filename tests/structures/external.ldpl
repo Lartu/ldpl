@@ -7,7 +7,21 @@ END STRUCTURE
 
 DATA:
 shared IS EXTERNAL Person
+length-of-name IS NUMBER
 
 PROCEDURE
 CALL EXTERNAL POPULATE
 DISPLAY shared:name " " shared:age LF
+
+IN length-of-name GET LENGTH OF shared:name
+PRINT length-of-name
+CALL EXTERNAL APPEND-TO-NAME
+IN length-of-name GET LENGTH OF shared:name
+PRINT length-of-name
+CALL EXTERNAL APPEND-STRING-TO-NAME
+IN length-of-name GET LENGTH OF shared:name
+PRINT length-of-name
+CALL EXTERNAL APPEND-LITERAL-TO-NAME
+IN length-of-name GET LENGTH OF shared:name
+PRINT length-of-name
+PRINT shared:name

@@ -48,7 +48,12 @@ run_case basic.ldpl "Alice lives in Rosario"
 run_case full.ldpl "equal
 Alice 41
 Alice"
-run_case external.ldpl "From C++ 7"
+run_case external.ldpl "From C++ 7
+8
+17
+18
+26
+From C++ and LDPL! Rawrrr!"
 run_case containers-regression.ldpl "12"
 reject_case invalid-field.ldpl 'Structure "PERSON" has no field named "MISSING"'
 reject_case invalid-copy.ldpl "COPY requires matching structure or collection types"

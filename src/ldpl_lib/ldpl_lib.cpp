@@ -1038,22 +1038,22 @@ bool graphemedText::loadFile(const string &fileName)
 // += operator
 graphemedText &graphemedText::operator+=(const graphemedText &txt)
 {
-    graphemeIndexDirty + true;
     stringRep += txt.stringRep;
+    graphemeIndexDirty = true;
     return *this;
 }
 // += operator
 graphemedText &graphemedText::operator+=(const string &txt)
 {
-    graphemeIndexDirty + true;
     stringRep += txt;
+    graphemeIndexDirty = true;
     return *this;
 }
 // += operator
 graphemedText &graphemedText::operator+=(const char *txt)
 {
-    graphemeIndexDirty + true;
     stringRep += txt;
+    graphemeIndexDirty = true;
     return *this;
 }
 
