@@ -3117,7 +3117,9 @@ END TRY
 ```
 
 Handlers may be nested. `RAISE ERROR` without a message is valid only in an
-`ON ERROR` block and re-raises the current error to the next enclosing handler.
+`ON ERROR` block. It passes the error that opened that handler to the next
+enclosing `TRY`, even if another operation has since changed `ERRORCODE` or
+`ERRORTEXT`.
 
 ```ldpl
 TRY

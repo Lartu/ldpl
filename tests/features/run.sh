@@ -26,7 +26,7 @@ constant argument 42
 module 7 7
 caught 1
 cleared 0
-reraised nested
+reraised 1 nested
 recovering first
 caught nested read 1
 finished recovery 0

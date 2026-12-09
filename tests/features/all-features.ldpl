@@ -37,10 +37,11 @@ TRY
     TRY
         RAISE ERROR "nested"
     ON ERROR
+        IN position GET CHARACTER CODE OF "A"
         RAISE ERROR
     END TRY
 ON ERROR
-    DISPLAY "reraised " errortext LF
+    DISPLAY "reraised " errorcode " " errortext LF
 END TRY
 
 TRY

@@ -690,6 +690,10 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                     state.where);
         state.open_error_handler();
         state.add_code("} catch (const ldpl_error_signal&) {", state.where);
+        state.add_code("const ldpl_number caught_error_code = VAR_ERRORCODE;",
+                       state.where);
+        state.add_code("const graphemedText caught_error_text = VAR_ERRORTEXT;",
+                       state.where);
         return;
     }
     if (line_like("END TRY", tokens, state))
@@ -720,7 +724,9 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         if (state.error_handler_depth == 0)
             badcode("RAISE ERROR without a message is only valid in ON ERROR",
                     state.where);
-        state.add_code("throw;", state.where);
+        state.add_code("VAR_ERRORCODE = caught_error_code; "
+                       "VAR_ERRORTEXT = caught_error_text; throw;",
+                       state.where);
         return;
     }
     if (line_like("IF $condition THEN", tokens, state))
