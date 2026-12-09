@@ -75,12 +75,12 @@ LDPL requires only **C++11** to compile and run, and it works out of the box on 
 
 If you want to learn how to code in LDPL, the best way is to read the documentation and explore a few examples.
 
-The complete LDPL documentation is in the [LDPL handbook](documentation.md).
+The complete LDPL documentation is in the [LDPL handbook](DOCUMENTATION.md).
 
 ![Learning Dinosaur](images/reference-logo.png)
 
-If this is your first time, try [your first program](documentation.md#your-first-program).
-When you're ready for two files, the [modules chapter](documentation.md#modules)
+If this is your first time, try [your first program](DOCUMENTATION.md#your-first-program).
+When you're ready for two files, the [modules chapter](DOCUMENTATION.md#modules)
 has a greeting you can split into a little library and a program that uses it.
 For a small program that does something with your own files, try the
 [word tally](examples/README.md#word-tally).
@@ -94,7 +94,7 @@ Once the compiler is set up, write some LDPL source code, for example `source.ld
 Then compile the source code using `ldpl source.ldpl`.
 The compiled executable binary will be saved as `source-bin`.
 
-For more information about the compiler, run `ldpl -h` or refer to the [docs](documentation.md#the-ldpl-compiler).
+For more information about the compiler, run `ldpl -h` or refer to the [docs](DOCUMENTATION.md#the-ldpl-compiler).
 
 ## Contributing to LDPL
 

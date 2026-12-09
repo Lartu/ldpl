@@ -64,7 +64,7 @@ void displayHelpInfo()
 #endif
     cout << "   -c                       Compile from standard input" << endl;
     cout << endl;
-    cout << " See the LDPL handbook (documentation.md) at "
+    cout << " See the LDPL handbook (DOCUMENTATION.md) at "
             "\033[36;1mgithub.com/Lartu/ldpl\033[0m."
          << endl;
     cout << endl;

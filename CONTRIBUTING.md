@@ -8,7 +8,7 @@ Anyone can contribute to the LDPL project! As stated on the README.md file, we a
 
 ### What do I need to know to contribute to LDPL?
 
-Please take a moment to familiarize yourself with the [Code of Conduct](CODE_OF_CONDUCT.md) (you are expected to follow it) and the [LDPL handbook](documentation.md) (not really a *must*, but that's where the language is documented).
+Please take a moment to familiarize yourself with the [Code of Conduct](CODE_OF_CONDUCT.md) (you are expected to follow it) and the [LDPL handbook](DOCUMENTATION.md) (not really a *must*, but that's where the language is documented).
 
 C++ knowledge is a must if you want to contribute to the compiler code, and LDPL knowledge is a must if you want to write examples or LDPL software. Drawing is not really a must if you want to submit a drawing, but you may get better results if you know how to draw. We'll love your art anyway, though.
 
@@ -24,7 +24,7 @@ The statement compiler is still mostly one big chain of `if` statements. Take a 
 
 If you are writing documentation, try to make it as clear as possible. It's nice when you don't know nothing about a certain technology and you find a tutorial that explains everything from the ground up in a way you can understand without reading pages and pages of man documentation and shady html files. You love the guy who wrote that tutorial. Be that guy.
 
-Edit [`documentation.md`](documentation.md) directly. If you change a code example, try running it yourself.
+Edit [`DOCUMENTATION.md`](DOCUMENTATION.md) directly. If you change a code example, try running it yourself.
 
 If you are writing LDPL examples, please comment them. Comment every line if you deem it necessary. But make them as clear as possible.
 
@@ -39,7 +39,7 @@ If you are submiting LDPL fanfiction, please ask yourself why am I doing this. T
 ### Links to external documentation, mailing lists, or a code of conduct.
 
 - Official LDPL Website: [https://www.ldpl-lang.org/](https://www.ldpl-lang.org/)
-- [LDPL handbook](documentation.md)
+- [LDPL handbook](DOCUMENTATION.md)
 - LDPL Reddit Community: [https://reddit.com/r/ldpl](https://reddit.com/r/ldpl)
 - [LDPL on Telegram](https://t.me/ldpllang)
 - [Dinosaur Tamers Code](CODE_OF_CONDUCT.md)
