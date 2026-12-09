@@ -1,10 +1,10 @@
 # Structures
 
-Structures group related values of different types into one statically typed
-value. Structure declarations appear before the `DATA` and `PROCEDURE`
-sections.
+When a few pieces of information belong together, give them a home.
+A structure lets you keep a person's name, age, and address together.
+Declare the structure before `DATA:` and `PROCEDURE`.
 
-```coffeescript
+```ldpl
 STRUCTURE Address
     city IS TEXT
     postal-code IS NUMBER
@@ -27,7 +27,7 @@ structure copies straightforward value semantics.
 
 Use a structure name anywhere a data type is accepted:
 
-```coffeescript
+```ldpl
 DATA:
 alice IS Person
 people IS LIST OF Person
@@ -37,12 +37,18 @@ directory IS MAP OF Person
 The `:` operator is type-directed. On a structure it selects a field; on a list
 or map it selects an element. These accesses can be mixed freely:
 
-```coffeescript
-STORE "Alice" IN alice:name
-STORE "Córdoba" IN alice:address:city
-DISPLAY people:0:address:city
-DISPLAY directory:"alice":name
+```ldpl
+IN alice:name STORE "Alice"
+IN alice:address:city STORE "Córdoba"
+PUSH alice TO people
+COPY alice TO directory:"alice"
+PRINT people:0:address:city
+PRINT directory:"alice":name
 ```
+
+Put the declarations and data section in one file, then put those
+instructions under `PROCEDURE`. It prints `Córdoba` and `Alice` on
+separate lines.
 
 Field names are checked at compile time. Selecting an unknown field or using a
 field with an incompatible statement produces an LDPL compiler error.
@@ -53,14 +59,14 @@ field with an incompatible statement produces an LDPL compiler error.
 have exactly the same structure type. Nested structures and containers are
 copied as well, so later changes to the source do not change the copy.
 
-```coffeescript
+```ldpl
 COPY alice TO another-person
 COPY alice TO directory:"alice"
 ```
 
 Structures of the same type support equality and inequality conditions:
 
-```coffeescript
+```ldpl
 IF alice = another-person THEN
     DISPLAY "The values are equal." LF
 END IF
@@ -73,23 +79,24 @@ Ordering comparisons such as `<` and `>` are not defined for structures.
 Push an existing structure value into a list with the regular `PUSH` statement.
 Assign a structure to a map element with `COPY`:
 
-```coffeescript
+```ldpl
 PUSH alice TO people
 COPY alice TO directory:"alice"
 ```
 
-Structures can be procedure parameters and local variables. Like all LDPL
-parameters, structure parameters are passed by reference:
+Structures can be procedure parameters and local variables. An ordinary
+sub-procedure receives a structure variable by reference, so it can change
+that variable:
 
-```coffeescript
+```ldpl
 SUB-PROCEDURE HAVE-BIRTHDAY
 PARAMETERS:
 person IS Person
 LOCAL DATA:
 new-age IS NUMBER
 PROCEDURE
-IN new-age SOLVE person:age + 1
-STORE new-age IN person:age
+IN new-age ADD person:age AND 1
+IN person:age STORE new-age
 END SUB-PROCEDURE
 ```
 
@@ -101,7 +108,7 @@ Fields use the regular generated variable prefix, `VAR_`.
 
 For this LDPL declaration:
 
-```coffeescript
+```ldpl
 STRUCTURE Person
     name IS TEXT
     age IS NUMBER

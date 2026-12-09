@@ -15,19 +15,20 @@ void CPPFUNCTION(){
 }
 ```
 
-```coffeescript
+```ldpl
 # In LDPL
 call external cppFunction
 ```
 
-**External variables** (declared in a C++ file) should be **re-declared** again in your LDPL data section with the same type they have in the C++ file, appending to their type the `extenal` keyword. This allows programmers to extend LDPL with new features or to wrap 3rd party libraries and re-use their functionality.
+Declare a C++ variable again in your LDPL data section with the matching
+type and the `EXTERNAL` keyword. That lets the two files share the variable.
 
 ```c++
 // In C++
 ldpl_number MYNUMBER = 9;
 ```
 
-```coffeescript
+```ldpl
 # In LDPL
 data:
 myNumber is external number
@@ -36,12 +37,15 @@ myNumber is external number
 This will be explained in greater detail in the following sections.
 
 ## Writing C++ Extensions
-    
+
 If LDPL lacks some feature that C++ might offer, for example graphics or networking,
 you might find yourself in the need of writing a C++ extension (provided an extension
 for what you are looking for has not been already written, of course).
 
-Extensions can create variables and functions that are accessible from LDPL through the `call external` and `external` data type keyword, as explained in the previous section. Typically, all you need is a single `.cpp` file that you include from your LDPL source using the `extension` keyword (explained in the **Code Structure** section of this documentation), but you may also include `.o` files, `.a` files, or any combination of them all.
+Extensions can create variables and functions accessible through
+`CALL EXTERNAL` and `IS EXTERNAL`. Include a C++11 source file with
+`EXTENSION "file.cpp"`. To link a library, pass a link option with `FLAG`,
+for example `FLAG "-lSDL2"`.
 
 ### Functions
 
@@ -59,23 +63,25 @@ Because LDPL does not _know_ the name of any variables or functions declared in 
 For example, this function in a file called **add.cpp**
 
 ```cpp
-void PROMPT_ADD() 
+#include <iostream>
+
+void PROMPT_ADD()
 {
-  int a, b, sum;
-  cout << "1st number: ";
-  cin >> a;
-  cout << "2nd number: ";
-  cin >> b;
-  cout << "sum: " << sum << end; 
+    int first, second;
+    std::cout << "First number? ";
+    if (!(std::cin >> first)) return;
+    std::cout << "Second number? ";
+    if (!(std::cin >> second)) return;
+    std::cout << "Sum: " << first + second << '\n';
 }
 ```
 
 can be accessed from LDPL in the following way
 
-```coffeescript
-external "add.cpp"
+```ldpl
+extension "add.cpp"
 
-procedure:
+PROCEDURE
     call external prompt_add
 ```
 
@@ -102,7 +108,7 @@ ldpl_text STREET_ADDRESS;
 
 These will be available to an LDPL program when declared as external in its `data:` section:
 
-```coffeescript
+```ldpl
 data:
     name is external text
     age is external number
@@ -115,12 +121,13 @@ The LDPL compiler provides the data types `ldpl_number`, `ldpl_text`, `ldpl_list
 them, just use them as if they were declared and the LDPL compiler will add the declarations and definitions for you
 once the extension is compiled.
 
- * The `ldpl_number` data type is just a rename for `double`.
+ * `ldpl_number` is the runtime's `LdplNumber` type, which can hold a large
+   integer or a double-precision floating-point value.
  * The `ldpl_text` data type is a special UTF-8 string class used just like the regular C++ `std::string` class, with the exception that if you want to get an `std::string` from an `ldpl_text` you can call the `ldpl_text` method `ldpl_text::str_rep()` to get the `std::string` representation of an `ldpl_text`. Just like you would use `std::string::c_str()` to get the C `char*` representation of an `std::string`.
- * The `ldpl_list<T>` data type represents an `std::vector` with a special `[]` operator overload. 
+ * The `ldpl_list<T>` data type represents an `std::vector` with a special `[]` operator overload.
  * The `ldpl_map<T>` data type represents an `std::unordered_map` with special `[]` operator overloadings.
- 
-You can read the definition of these data types on the [ldpl_lib.cpp](https://github.com/Lartu/ldpl/blob/master/src/ldpl_lib.cpp) file of the LDPL source repository.
+
+You can read the type definitions in [ldpl_lib.cpp](../src/ldpl_lib/ldpl_lib.cpp).
 
 ### Accessing Variables in C++ Functions
 
@@ -128,21 +135,21 @@ Since LDPL and C++ are using the same variable when you use the `external` keywo
 
 ```cpp
 ldpl_number A, B, SUM;
-void ADD() 
+void ADD()
 {
     SUM = A + B;
 }
 ```
 
-```coffeescript
+```ldpl
 data:
     a is external number
     b is external number
     sum is external number
 
-procedure:
-    store 100 in a
-    store 250 in b
+PROCEDURE
+    in a store 100
+    in b store 250
     call external add
     display sum lf
 ```
@@ -151,18 +158,19 @@ Building and running this program will print `350`.
 
 ## Building C++ Extensions
 
-Extensions are easy to build: when compiling your LDPL program, use the `extension` keyword (explained in detail in the **Code Structure** section of this documentation) to add `.cpp` files, `.o` files, or `.a` files to your LDPL project. They will be included in your program and become available using the `external` statements.
+Keep your `.cpp` file next to the LDPL source and use `EXTENSION` to include
+it. Paths are relative to the LDPL file that declares the extension.
 
 If your C++ extension files require extra flags to be passed to the C++ compiler in order to compile \(for example, `-lSDL` when working with SDL\) you can use the `flag` statement (explained in detail in the **Code Structure** section of this documentation) to pass flags to the C++ compiler.
 
-    :::coffeescript
-    external "otherFile.cpp"
-    flag "-fpermisive"
-    flag "-lSDL2"
-    data:
-        #...
-    procedure:
-        #...
+```ldpl
+extension "otherFile.cpp"
+flag "-lSDL2"
+data:
+    #...
+PROCEDURE
+    #...
+```
 
 ## "Hello World" C++ Example
 
@@ -175,10 +183,10 @@ void SIMPLE(){
 ```
 
 File **simple.ldpl**:
-```coffeescript
+```ldpl
 extension "simple.cpp"
 
-procedure:
+PROCEDURE
 call external simple
 
 ```
@@ -217,21 +225,22 @@ int myCPPFunction(){
 
 Once that's taken care of, you can declare your external sub-procedure as any other sub-procedure in LDPL by prepending the identifier `external` to the sub-procedure declaration:
 
-```coffeescript
-external sub-procedure myExternalSub
+```ldpl
+external sub-procedure helloWorld
     #...
 end sub-procedure
 ```
 
 or just
 
-```coffeescript
-external sub myExternalSub
+```ldpl
+external sub helloWorld
     #...
 end sub
 ```
 
-These sub-procedures can be called from LDPL like you would call any other sub-procedure, but their names must follow the external identifier naming scheme detailed in the **Naming Schemes** section of this documentation as any other C++ interfacing identifier.
+To invoke one from LDPL, use `CALL EXTERNAL helloWorld`. Use the same external
+naming rules for both C++ functions and LDPL sub-procedures marked `EXTERNAL`.
 
 
 ## External Variables
@@ -246,10 +255,8 @@ Variables defined in extensions can be accessed by prefacing their data type dec
 
 **Example:**
 
-```coffeescript
+```ldpl
 data:
     rl-prompt is external text
     window.size is external number
 ```
-
-

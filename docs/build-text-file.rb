@@ -25,6 +25,17 @@ def display_width(text)
   end
 end
 
+def expand_tabs(line)
+  return line unless line.include?("\t")
+
+  expanded = ""
+  line.split("\t", -1).each_with_index do |part, index|
+    expanded += " " * (4 - display_width(expanded) % 4) if index.positive?
+    expanded += part
+  end
+  expanded
+end
+
 def pad_to(text, width)
   text + (" " * [width - display_width(text), 0].max)
 end
@@ -108,7 +119,7 @@ def banner(title)
 end
 
 def framed_box(label, content, wrap: true, minimum_width: WIDTH)
-  normalized = content.map { |line| wrap ? plain(line) : line.rstrip }
+  normalized = content.map { |line| wrap ? plain(line) : expand_tabs(line.rstrip) }
   normalized.shift while normalized.first&.empty?
   normalized.pop while normalized.last&.empty?
   normalized = [""] if normalized.empty?
@@ -133,7 +144,6 @@ end
 def code_label(language)
   normalized = language.strip
   return "CODE" if normalized.empty?
-  return "CODE: LDPL" if %w[coffee coffeescript].include?(normalized.downcase)
 
   "CODE: #{normalized}"
 end
@@ -159,35 +169,6 @@ def table_box(rows)
     output << separator if index.zero? || index == cleaned.length - 1
   end
   output << ""
-  output
-end
-
-def notice_content(lines)
-  output = []
-  paragraph = []
-  flush = lambda do
-    unless paragraph.empty?
-      output << paragraph.join(" ").strip
-      paragraph.clear
-    end
-  end
-
-  lines.each do |line|
-    if line.strip.empty?
-      flush.call
-      output << "" unless output.last == ""
-    elsif (match = line.match(/^\s*:::([A-Za-z0-9_+.-]+)\s*$/))
-      flush.call
-      output << "CODE (#{match[1].upcase}):"
-    elsif (match = line.match(/^\s*[-*]\s+(.+)$/))
-      flush.call
-      output << "* #{match[1]}"
-    else
-      paragraph << line.strip
-    end
-  end
-  flush.call
-  output.pop while output.last == ""
   output
 end
 
@@ -224,31 +205,6 @@ while i < source.length
       i += 1
     end
     result.concat(framed_box(code_label(language), code, wrap: false))
-  elsif (match = line.match(/^\s+:::([A-Za-z0-9_+.-]+)\s*$/))
-    flush_paragraph.call
-    language = match[1]
-    code = []
-    i += 1
-    while i < source.length && (source[i].strip.empty? || source[i].match?(/^(?: {4}|\t)/))
-      code << source[i].sub(/^(?: {4}|\t)/, "")
-      i += 1
-    end
-    i -= 1
-    code.pop while code.last&.strip == ""
-    result.concat(framed_box(code_label(language), code, wrap: false))
-  elsif (match = line.match(/^!!!\s*([A-Za-z]+)?\s*(.*)$/))
-    flush_paragraph.call
-    kind = match[1].to_s.empty? ? "NOTICE" : match[1]
-    label = [kind, plain(match[2])].reject(&:empty?).join(": ")
-    notice = []
-    i += 1
-    while i < source.length && (source[i].strip.empty? || source[i].match?(/^(?: {4}|\t)/))
-      notice << source[i].sub(/^(?: {4}|\t)/, "")
-      i += 1
-    end
-    i -= 1
-    notice.pop while notice.last&.strip == ""
-    result.concat(framed_box(label, notice_content(notice)))
   elsif !line.strip.empty? && line.match?(/^ {4}|^\t/)
     flush_paragraph.call
     code = []
@@ -287,7 +243,21 @@ while i < source.length
       i += 1
     end
     i -= 1
-    result.concat(framed_box("QUOTE", quote))
+    label = "QUOTE"
+    if (alert = quote.first&.match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]$/))
+      label = alert[1]
+      quote.shift
+    end
+    paragraphs = []
+    quote.each do |part|
+      if part.empty? || part.match?(/^[-*] /) || paragraphs.empty? ||
+         paragraphs.last.empty? || paragraphs.last.match?(/^[-*] /)
+        paragraphs << part
+      else
+        paragraphs.last << " " << part
+      end
+    end
+    result.concat(framed_box(label, paragraphs))
   elsif (match = line.match(/^\s*([-*])\s+(.+)$/))
     flush_paragraph.call
     result.concat(wrap_words(plain(match[2]), WIDTH, "  * ", "    "))

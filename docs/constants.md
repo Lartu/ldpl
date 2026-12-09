@@ -1,24 +1,21 @@
 # Constants
 
-Constants are immutable `NUMBER` or `TEXT` values declared in the `DATA`
-section. Their value must be a literal known at compile time.
+A constant is a name for a value that stays the same. Put it in `DATA:`
+and give it a literal number or quoted text.
 
-```coffeescript
+```ldpl
 DATA:
-MAXIMUM-RETRIES IS CONSTANT NUMBER WITH VALUE 5
-APPLICATION-NAME IS CONSTANT TEXT WITH VALUE "Example"
+    MAXIMUM-RETRIES IS CONSTANT NUMBER WITH VALUE 5
+    APPLICATION-NAME IS CONSTANT TEXT WITH VALUE "Dino Mail"
 
 PROCEDURE
-DISPLAY APPLICATION-NAME " retries " MAXIMUM-RETRIES LF
+    PRINT APPLICATION-NAME " will try up to " MAXIMUM-RETRIES " times."
 ```
 
-A constant can be used anywhere a number or text expression is accepted,
-including conditions, collection indexes, arithmetic, display statements, and
-procedure calls. It cannot be used as the destination of `STORE`, `ACCEPT`, an
-arithmetic statement, or a loop iteration variable. Attempts to modify it are
-compile-time errors.
+Read a constant as you would any other value. To change it, edit its
+declaration. Assigning to it, reading input into it, or using it as a
+loop counter is a compile error.
 
-LDPL passes sub-procedure parameters by reference. When a constant is passed as
-a parameter, the compiler passes a mutable temporary copy, using the same rule
-as literal parameters. Changes made by the sub-procedure therefore do not
-change the constant.
+An ordinary `CALL` can receive a constant as a temporary copy. A
+[returning sub-procedure](expressions.md) can receive a constant by value.
+A parameter explicitly declared `REFERENCE` needs a writable variable.

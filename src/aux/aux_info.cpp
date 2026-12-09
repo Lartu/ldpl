@@ -24,7 +24,7 @@ void displayVersionInfo()
          << endl
          << " If you have access to the internet, the documentation can also be "
          << endl
-         << " found online at \033[36;1mdocs.ldpl-lang.org\033[0m."
+         << " found at \033[36;1mgithub.com/Lartu/ldpl\033[0m."
          << endl
          << endl
          << " LDPL may be copied only under the terms of the Apache License"
@@ -42,7 +42,11 @@ void displayHelpInfo()
     cout << endl;
     cout << " \033[33;1mUsage:\033[0m" << endl;
     cout << "    ldpl [-i='<included file>']... <source file>|-c" << endl;
-    cout << "         [-o='<output name>'|-r] [-f='<c++ flag>']... [-n]" << endl;
+    cout << "         [-o='<output name>'|-r] [-f='<c++ flag>']..."
+#ifdef STATIC_BUILDS
+         << " [-n]"
+#endif
+         << endl;
     cout << "    ldpl [-v|-h]" << endl;
     cout << endl;
     cout << " \033[33;1mOptions:\033[0m" << endl;
@@ -60,13 +64,10 @@ void displayHelpInfo()
 #endif
     cout << "   -c                       Compile from standard input" << endl;
     cout << endl;
-    cout << " Complete documentation for LDPL should be found on this system"
+    cout << " The LDPL handbook comes in Markdown and plain text."
          << endl;
-    cout << " using '\033[33;1mman ldpl\033[0m'. If you have access to the "
-            "internet, the"
-         << endl;
-    cout << " documentation can also be found online at "
-            "\033[36;1mdocs.ldpl-lang.org\033[0m."
+    cout << " See DOCUMENTATION.md or DOCUMENTATION.txt at "
+            "\033[36;1mgithub.com/Lartu/ldpl\033[0m."
          << endl;
     cout << endl;
 }

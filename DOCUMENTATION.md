@@ -6,6 +6,7 @@ This file is generated from the chapters in `docs/`. Run `docs/build-single-file
 ## Contents
 
 - [Introduction and compiler](#introduction)
+- [Your first program](#your-first-program)
 - [Source code structure](#ldpl-source-code-structure)
 - [Naming](#naming)
 - [Data and variables](#data-and-variables)
@@ -14,6 +15,7 @@ This file is generated from the chapters in `docs/`. Run `docs/build-single-file
 - [Procedures](#procedures)
 - [Expressions and returning sub-procedures](#expressions-and-returning-sub-procedures)
 - [Control flow](#control-flow-statements)
+- [Parallel work](#parallel-work)
 - [Modules](#modules)
 - [Input and output](#input-and-output)
 - [Text operations](#text-operations)
@@ -26,117 +28,73 @@ This file is generated from the chapters in `docs/`. Run `docs/build-single-file
 
 ## Introduction
 
-The **LDPL Community** has compiled this document with the desire to teach
-and standardize the **LDPL** programming language. This document contains the
-specification for the **LDPL** programming language, as well as explanations,
-instructions and examples for every feature included in it.
+Hello there! LDPL is a small, compiled language that borrows the plain-English
+style of COBOL. You can start with a few lines and build up to programs with
+several files. This handbook follows the 5.2 development version in this
+repository.
 
-![LDPL](https://raw.githubusercontent.com/Lartu/ldpl/master/images/reference-logo.png)
+New here? Try the greeting below. Looking for a particular statement? The
+contents will take you to the right chapter.
 
-Feedback, corrections and suggestions are welcome, both on the main
-[LDPL repository](https://github.com/Lartu/ldpl)
-or by e-mail to [martin@ldpl-lang.org](mailto:martin@ldpl-lang.org).
-You can join the LDPL community at [r/ldpl](https://reddit.com/r/ldpl)
-or via IRC on irc.freenode.net channel #ldpl.
+![Ludiplis with the LDPL handbook](images/reference-logo.png)
 
-The source code for this documentation is available in the LDPL repository.
+The LDPL community put this handbook together to teach the language and
+describe how it works. Corrections and questions are welcome. See the
+[contributor guide](CONTRIBUTING.md) if you'd like to help.
 
-## About LDPL
+## Your first program
 
-**LDPL** is a powerful compiled programming language designed from the
-ground up to be expressive, readable, fast and easy to learn. It mimics plain
-English, in the likeness of the good parts of older programming languages like
-COBOL, with the desire that it can be understood by anybody. LDPL was designed
-to run on Unix systems, including AMD-64 Linux, macOS, ARMv8 Linux, Android
-Termux and both Intel and PowerPC OS X (tested from Tiger 10.4 onwards).
-It even supports UTF-8 out of the box.
+Save this as `hello.ldpl`. The `DATA:` section gives a name to a piece of
+information. The `PROCEDURE` section tells LDPL what to do with it.
 
-    :::ldpl
-    # LDPL 'Hello World' example
+```ldpl
+DATA:
+    name IS TEXT
 
-    data:
-    name is text # Your name will go here.
+PROCEDURE
+    DISPLAY "What's your name? "
+    ACCEPT name
+    PRINT "你好, " name "!"
+```
 
-    procedure:
-    display "Hello World!" lf "What's your name? "
-    accept name
-    display "你好, " name ", welcome to LDPL!" lf
+Open a terminal in the directory where you saved the file and run these two
+commands. If you still need to install LDPL, see the [installation guide](README.md#installing-ldpl).
 
-LDPL also aims to suppress unreadable code and redundancy by only having one
-way of doing anything. What a command does should never overlap with the
-purpose of another command and, as such, every LDPL command does one and only
-one thing. Every line is a step further towards the completion of an algorithm,
-no more, no less.
+```sh
+ldpl hello.ldpl
+./hello-bin
+```
 
-## The LDPL Compiler
+Type your name and press Enter. `DISPLAY` leaves the cursor on the same line
+for your answer, and `PRINT` moves to a new line after the greeting. Try changing
+the greeting to something you would say.
 
-To use LDPL, you should first download or compile the LDPL compiler.
-For more information on how to do that, read the
-[*How to install LDPL* section](https://github.com/Lartu/ldpl#-how-to-install-ldpl)
-on the LDPL Readme.
+If the terminal says it cannot find `ldpl`, check that the directory where you
+installed it is on your `PATH`. If LDPL gives you a file and line number, open
+that line first and compare it with the example.
 
-To use the compiler, you must have a C++ compiler already installed on your
-system and have mapped it to `c++`, found on your PATH. The LDPL Compiler
-compiles LDPL code to C++ code and thus this is a requirement for it to work.
+## The LDPL compiler
 
-Once the compiler is set up, go write some LDPL source code, say `source.ldpl`.
-Then compile the source code using `ldpl source.ldpl`. The compiled, executable
-binary file will be saved as `source-bin`. Done!
+LDPL turns source code into C++ and calls a compiler named `c++` to build a
+native executable. You need that C++11-capable compiler on your `PATH` whenever
+you build an LDPL program. A regular build needs only `ldpl hello.ldpl`.
 
-### Compiler Switches
+- `-o=hello` names the executable `hello`.
+- `-r` prints the generated C++ without building an executable.
+- `-c` reads LDPL source from standard input.
+- `-i=file.ldpl` adds an LDPL source file. For projects with several files,
+  prefer `IMPORT` in the source.
+- `-i=file.cpp` includes a C++ extension. You can also use `EXTENSION` in
+  the source.
+- `-f=-lSDL2` passes an option to the C++ compiler. Use `FLAG` to keep the
+  option in the source.
+- `-n` or `--non-static` disables the default static C++ runtime linking
+  on builds that support the switch, such as Linux.
+- `-v` or `--version` shows the version and release name. Rawrrr!
+- `-h` or `--help` lists the compiler’s options.
 
-To use the LDPL compiler, the syntax is as follows:
-
-    ldpl [-i='<included file>']... <source file>|-c
-         [-o='<output name>'|-r] [-f='<c++ flag>']... [-n]
-    ldpl [-v|-h]
-
-The `-f` flag can be used to pass extra options to the `c++` compiler when. For
-example, `-f=-lSDL` could be used to link against SDL. The `flag` statement can
-also be used as well (`flag "-lSDL"`) and its use is recommended. More on this
-later.
-
-By using `-r` you can just compile your project and print the C++ representation
-for that code.
-
-You can set the filename for the compiled binary with the `-o` flag. For
-example, if you want to name your program "dog", you could compile it with
-`ldpl -o=dog main.ldpl`.
-
-On Linux platforms, LDPL builds static binaries by default. If you want to
-build non-static ones use the `-ns` flag.
-
-The `-c` flag tells LDPL to accept source code from the standard input.
-
-
-You can import extra files and extensions to your LDPL compilation by using the
-`-i=` flag. Extensions can be imported by passing `.o`, `.a`, or `.cpp` files
-to this flag; see the Extensions section for more information. The use of the
-`INCLUDE` statement is preferred.
-
-`-v` and `--version` print out version info and release details.
-
-`-h` and `--help` print this list of options.
-
-## File Extensions
-
-The preferred file extension for LDPL source files is **'.ldpl'**.
-The extension **'.lsc'** (LDPL Source File) should also be accepted in case
-the preferred extension couldn't be used for any reason.
-
-!!! tip
-    File extensions are important: they help editors to recognize what language
-    your source code is written in and they tell the LDPL compiler how to treat
-    your files.
-
-## License
-
-This LDPL Compiler is distributed under the Apache 2.0 License.
-All LDPL Dinosaur logos were created by [Lartu](https://lartu.net) and are
-released under a Creative Commons Attribution 4.0 International (CC BY 4.0)
-license. This documentation is released under the Apache 2.0 License.
-
-
+Use `.ldpl` for LDPL source files. The compiler also recognizes the older
+`.lsc` extension when loading additional LDPL files.
 
 ---
 
@@ -151,38 +109,36 @@ variables `foo` and `FOO` would represent two different variables, but in
 LDPL they are **the same one**. This same thing happens with statements. For
 LDPL it's the same if you write `display` or `dIsPlAy` (but please don't do so).
 
-!!! warning
-    LDPL is case-insensitive only for latin A-z characters. Accented characters and
-    non-ASCII letters will be matched in a case-insensitive manner. Depending
-    on the LDPL implementation, `ááá` and `ÁÁÁ` may not represent the same
-    identifier. It is good practice to write your code in a single case and
-    always call your variables and functions by the exact name used when
-    declaring them.
+> [!WARNING]
+> LDPL ignores case for ASCII letters. Use the same spelling and case for
+> names with accented or other non-ASCII letters.
 
 ## Comments
-Comments in LDPL are denoted with a hash symbol ('#') and can be placed both
+Comments start with a hash symbol ('#') outside quoted text and can be placed both
 on their own line or at the end of a line that already contains a statement.
 Everything after the hash is considered to be part of the comment and,
 therefore, not executed.
 
-    :::ldpl
-    data:
-        # This won't be executed
-        # This won't be either
-    procedure:
-        # This line won't be interpreted
+```ldpl
+data:
+    # This won't be executed
+    # This won't be either
+PROCEDURE
+    # This line won't be interpreted
+```
 
 ## Data and Procedure Sections
 LDPL was designed to be a rigidly structured programming
 language and, as such, variable declarations and the remaining code procedures
 are separated into two different, mutually exclusive sections within every
-source file: the `data:` section and the `procedure:` section.
+source file: the `DATA:` section and the `PROCEDURE` section.
 
-    :::ldpl
-    data:
-        # Variables go here
-    procedure:
-        # The rest of the code goes here
+```ldpl
+data:
+    # Variables go here
+PROCEDURE
+    # The rest of the code goes here
+```
 
 Variable declarations should be placed within the **data** section, while the
 rest of the code should be placed inside the **procedure** section. Further
@@ -191,53 +147,58 @@ own **sub-procedure** subsections.
 
 The **data** section may be obviated if no variables are used.
 
-If your project consists of multiple LDPL source files, each file must have its
-own data and procedure sections.
+If your project consists of multiple LDPL source files, give each file a
+procedure section. Each file can also have its own data section.
 
-!!! tip
-    When writing `DATA:`, `PROCEDURE:`, `PARAMETERS:` and `LOCAL DATA:`, you can
-    also use the synonyms `-- DATA --`, `-- PROCEDURE --`, `-- PARAMETERS --` and
-    `-- LOCAL DATA --`.
+> [!TIP]
+> When writing `DATA:`, `PROCEDURE`, `PARAMETERS:` and `LOCAL DATA:`, you can
+> also use the synonyms `-- DATA --`, `-- PROCEDURE --`, `-- PARAMETERS --` and
+> `-- LOCAL DATA --`.
 
 ## Including More Source Files
 
-You can import other LDPL source files to your LDPL source by using the
-**include** statement. For example, say you have two sources:
+For a new project with several files, try [modules](#modules). They give each
+imported file its own namespace. Use **include** when you want the files to
+share the same namespace. For example, say you have two sources:
 
-    :::ldpl
-    # This is 'firstSource.ldpl'
-    procedure:
-        call someSubprocedure
+```ldpl
+# This is 'firstSource.ldpl'
+PROCEDURE
+    call someSubprocedure
+```
 
 and
 
-    :::ldpl
-    # This is 'includedFile.ldpl'
-    procedure:
-        sub someSubprocedure
-            display "Hi there!"
-        end sub
+```ldpl
+# This is 'includedFile.ldpl'
+PROCEDURE
+    sub someSubprocedure
+        display "Hi there!"
+    end sub
+```
 
 You can import the second source into the first one in order to create one
 big source file like this:
 
-    :::ldpl
-    # This is 'firstSource.ldpl'
-    include "includedFile.ldpl"
-    procedure:
-        call someSubprocedure
+```ldpl
+# This is 'firstSource.ldpl'
+include "includedFile.ldpl"
+PROCEDURE
+    call someSubprocedure
+```
 
 When you run the code above, it will print
 
-    :::text
-    Hi there!
+```text
+Hi there!
+```
 
 using the sub-procedure `someSubprocedure` included from the second file.
 
 The location where the included files are searched for is relative to the file
 that includes them. You may include as many files as you like.
 
-The `include` statement can only be used **before** the **data** section.
+Put `include` before the **data** and **procedure** sections.
 
 ## C++ Extensions
 
@@ -259,38 +220,33 @@ Following the example above, if you want to pass the flag `-lSDL` to the C++
 compiler that compiles the code generated by the LDPL compiler from your LDPL
 source code, you may do this:
 
-    :::ldpl
-    flag "-lSDL"
-    flag "-fpermissive" # you can pass as many flags as you want
-    data:
-        #...
-    procedure:
-        #...
+```ldpl
+flag "-lSDL"
+flag "-fpermissive" # you can pass as many flags as you want
+data:
+    #...
+PROCEDURE
+    #...
+```
 
 Often, different operating systems require different flags. In those cases,
 you can restrict the `flag` statement to a particular OS:
 
-    :::ldpl
-    flag "-O3"
-    flag linux "-lncursesw"
-    flag macos "-lncurses"
-    flag macos "-D_XOPEN_SOURCE_EXTENDED" # multiple flags per OS are permitted
-    data:
-        #...
-    procedure:
-        #...
+```ldpl
+flag "-O3"
+flag linux "-lncursesw"
+flag macos "-lncurses"
+flag macos "-D_XOPEN_SOURCE_EXTENDED" # multiple flags per OS are permitted
+data:
+    #...
+PROCEDURE
+    #...
+```
 
-!!! tip
-    LDPL officially supports the following operating systems:
-
-    - Linux
-    - MacOS
-    - Android
-
-    And includes experimental support for these fine systems:
-
-    - BSD
-    - Emscripten
+> [!TIP]
+> The compiler recognizes `LINUX`, `MACOS`, `BSD`, and `EMSCRIPTEN` in
+> platform-specific flags. Android builds that define `__linux__` use
+> `LINUX` in this version.
 
 The `flag` statement can only be used **before** the **data** section.
 
@@ -300,22 +256,16 @@ Extensions are C++ source files that you can compile along your LDPL source
 in order to extend the language, as stated above. If you want to include an
 extension, you may use the `extension` statement. For example:
 
-    :::ldpl
-    extension "someDirectory/someFile.cpp"
-    flag "-O3"
-    data:
-        #...
-    procedure:
-        #...
+```ldpl
+extension "someDirectory/someFile.cpp"
+flag "-O3"
+data:
+    #...
+PROCEDURE
+    #...
+```
 
 The `extension` statement can only be used **before** the **data** section.
-
-
-
-
-
-
-
 
 ---
 
@@ -339,15 +289,19 @@ numbers, though\).
 character `)` as these characters are used in mathematical expressions.
 * Variables and sub-procedures cannot be called `CRLF`, as it is internally
 turned into `"\r\n"`.
-* Variables and sub-procedures cannot be called `LF`, as it is internally
-turned into `"\r\n"`.
+* Variables and sub-procedures cannot be called `LF` or `CR`. LDPL turns
+  them into `"\n"` and `"\r"` respectively.
 * Variables and sub-procedures cannot be called `+` nor `-` nor `*` nor `/` as
 these characters are used in mathematical expressions.
 
+A hyphen inside a name is fine. In an expression, write `price - discount`
+for subtraction and `price-discount` for a single name. When choosing names
+for use in expressions, letters, numbers, underscores, and hyphens work well.
 
-!!!warning
-    External Identifiers follow different naming rules. Please check the
-    **External Identifier Naming Scheme** section for more information.
+
+> [!WARNING]
+> External Identifiers follow different naming rules. Please check the
+> **External Identifier Naming Scheme** section for more information.
 
 ## Label Naming Schemes
 
@@ -358,10 +312,10 @@ the section above.
 
 ## External Identifier Naming Schemes
 
-!!!hint
-    This section talks about identifier naming schemes for **C++ Extensions**. If
-    you have not read the section on C++ Extensions yet, ignore this and then come
-    back later.
+> [!TIP]
+> This section talks about identifier naming schemes for **C++ Extensions**. If
+> you have not read the section on C++ Extensions yet, ignore this and then come
+> back later.
 
 All C++ variables and functions accessible to LDPL programs may contain only
 `A-Z`, `0-9`, and the `_` character in their names. All other characters used
@@ -379,9 +333,9 @@ For example:
 | NAME | NAME |
 | version\_number | VERSION\_NUMBER |
 
-!!!warning
-    Note that this conversion scheme may cause collisions.
-    All of the following LDPL variables will be converted to `ONE_TWO:`
+> [!WARNING]
+> Note that this conversion scheme may cause collisions.
+> All of the following LDPL variables will be converted to `ONE_TWO:`
 
     * `One-Two`
     * `one.two`
@@ -401,8 +355,9 @@ be skipped altogether.
 The data section is defined and preceded by the `data:` keyword.
 An empty data section looks like this:
 
-    :::ldpl
-    data:
+```ldpl
+data:
+```
 
 On every line within the data section (that is, on every line after the `data:`
 keyword and before the `procedure` keyword) one and only one variable can be
@@ -410,50 +365,54 @@ declared.
 
 The syntax for declaring a variable in LDPL is:
 
-    :::ldpl
-    variable-name is data-type
+```ldpl
+variable-name is data-type
+```
 
 **Variable naming schemes** and **data types** will be explained later on this
 document.
 
-A data section cannot contain anything but variable declarations, comments and
+A data section can contain variable and constant declarations, comments, and
 empty lines. An example data section may end up looking like this:
 
-    :::ldpl
-    data: # this is an example data section
-        foo is number
-        bar is text map
+```ldpl
+data: # this is an example data section
+    foo is number
+    bar is text map
 
-        # foobar is my number list
-        foobar is number list
+    # foobar is my number list
+    foobar is number list
+```
 
 ## Variable Data Types
 
 LDPL natively supports the scalar **number** and **text** data types. It also
-supports containers of said scalar types: **maps** and **lists**, combined in
-any way.
+supports **maps**, **lists**, and [structures](#structures). A list or map
+can hold numbers, text, structures, or other collections.
 
 Variables may be declared, as stated above, using the syntax:
 
-    :::ldpl
-    variable-name is data-type
+```ldpl
+variable-name is data-type
+```
 
 within the data section. The name of a data type is composed of either a scalar
 data type name (**number** or **text**) or a container type plus one or more
 scalar or container type names. For example:
 
-    :::ldpl
-    foo is number
-    bar is text
-    foobar is map of lists of text
+```ldpl
+foo is number
+bar is text
+foobar is map of lists of text
+```
 
 In the case above, **foobar** is a **map of lists of text values**.
 
 ### The Number Data Type
 
-The **number** data type, as its name suggests, depicts numeric values.
-It's recommended that it be represented internally as a binary64
-double-precision floating-point format number as defined by the IEEE 754.
+The **number** data type holds whole numbers and fractions. LDPL can store
+and calculate with large whole numbers. Fractions and division use
+double-precision floating point and can round.
 
 Both variables and numeric constants can be members of the number type.
 
@@ -463,8 +422,9 @@ negative numbers (-5, -567.912). Numbers may not be preceded by a plus sign
 (+5 is not a valid number literal). The literal -0 is implicitly transformed
 into 0.
 
-    :::ldpl
-    -231897.123 # is an example number
+```ldpl
+-231897.123 # is an example number
+```
 
 ### The Text Data Type
 
@@ -474,8 +434,9 @@ encoded to be compatible with Unicode. A text maximum length for text values is
 explicitly not defined and it should be limited only by the amount of available
 memory on the system. Strings in LDPL are enclosed between two "quotes".
 
-    :::ldpl
-    "This is an example string!"
+```ldpl
+"This is an example string!"
+```
 
 LDPL strings may contain multiple escape sequences / control characters in
 them. Each escape sequence counts as only one character. The available escape
@@ -495,9 +456,10 @@ sequences are:
 
 For example, the string `"hello,\nworld"` will be displayed as
 
-    :::text
-    hello,
-    world
+```text
+hello,
+world
+```
 
 when printed to the console.
 
@@ -509,28 +471,21 @@ then be accessed and modified using the `:` operator. List indexes consist of
 integer numbers. The first index of a list is index 0, and the rest count up to
 the length of the list minus one.
 
-Lists, as collections of number or text values (or collections of said types),
-can only have one defined type at any given time: text or number. A single list
-is not capable of storing both numeric and alphanumeric values.
+All items in a list have the one type you declared. For example, a
+`NUMBER LIST` holds numbers, and a `LIST OF Person` holds `Person` structures.
 
-    :::ldpl
-    data:
-        foo is number list # This is a list
+```ldpl
+data:
+    foo is number list # This is a list
 
-    procedure:
-        push 10 to foo
-        display foo:0 lf
+PROCEDURE
+    push 10 to foo
+    display foo:0 lf
+```
 
-!!!note
-    The `display` statement prints values to the screen. While it will be
-    explained in more detail later, the line
-
-        :::python
-        `display foo:0 lf`
-
-    prints
-    the value of `foo:0` (the index `0` of the list `foo`) followed by
-    a line break (`lf`).
+> [!NOTE]
+> The `display` statement prints values to the screen. In this example,
+> `display foo:0 lf` prints the item at index `0` followed by a line break.
 
 In most other languages, you may have to declare a list and specify how many
 elements or components it contains. In such languages, the declaration causes a
@@ -559,14 +514,14 @@ To add values to a list, you must first push them to the list. For example,
 if you want to add the numbers `10`, `20` and `30` to a `number list`, your
 code should look like this:
 
-    :::ldpl
-    data:
-      myList is number list
-    procedure:
-      push 10 to myList # 10 is stored in index 0 of myList
-      push 20 to myList # 20 is stored in index 1 of myList
-      push 30 to myList # 30 is stored in index 2 of myList
-
+```ldpl
+data:
+  myList is number list
+PROCEDURE
+  push 10 to myList # 10 is stored in index 0 of myList
+  push 20 to myList # 20 is stored in index 1 of myList
+  push 30 to myList # 30 is stored in index 2 of myList
+```
 
 Values in lists can be stored and accessed just like any other variable
 (see the **store - in** statement for further details) using the `:` operator.
@@ -574,21 +529,21 @@ This operator indicates what index of the list we are writing to or reading
 from. Here we declare a `number list` and store the values `5` and `-10.2` in
 it, and then replace the number `5` by the number `890`:
 
-    :::ldpl
-    data:
-      myList is number list
-    procedure:
-      push 5 to myList
-      # 5 is stored in index 0 of myList
-      push -10.2 to myList
-      # -10.2 is stored in index 1 of myList
-      store 890 in myList:0
-      # We store 890 in index 0 of myList, thus replacing the 5
+```ldpl
+data:
+  myList is number list
+PROCEDURE
+  push 5 to myList
+  # 5 is stored in index 0 of myList
+  push -10.2 to myList
+  # -10.2 is stored in index 1 of myList
+  store 890 in myList:0
+  # We store 890 in index 0 of myList, thus replacing the 5
+```
 
-!!!note
-    The `push` statement adds a value at the end of a list. Also, the `store
-    - in` statement stores a value in a variable. These two statements will
-    be explained in more detail in their respective sections of this document.
+> [!NOTE]
+> `PUSH` adds a value at the end of a list. `IN destination STORE value` puts
+> a value in a variable or replaces an existing list item.
 
 Please note that as a list is **variable** that's a collection of values, a
 single index of a list is a variable in itself. This means that any subindex
@@ -609,22 +564,22 @@ can be used to work with lists.
 
 ### The Map Data Type
 
-The **map** data type is a collection of number or text values. Maps
+The **map** data type is a collection of values looked up by key. Maps
 superficially resemble lists but with fundamental differences. The biggest one
 is that any number or string in LDPL may be used as an array index, not just
 consecutive integers. Also, values in maps have no order.
 
-    :::python
-    data:
-        foo is number map # This is a map
+```ldpl
+data:
+    foo is number map # This is a map
 
-    procedure:
-        store 19 in foo:"hi there!"
-        display foo:"hi there!" lf
+PROCEDURE
+    store 19 in foo:"hi there!"
+    display foo:"hi there!" lf
+```
 
-Maps, as collections of number or text values (or collections of said types),
-can only have one defined type at any given time: text or number. A single map
-is not capable of storing both numeric and alphanumeric values.
+All values in a map have the one type you declared. Map keys are stored
+as text, including numeric keys after conversion.
 
 Unlike lists, maps are **associative**. This means that each map is a
 collection of pairs: a key and its corresponding element. For example,
@@ -650,32 +605,34 @@ This operator indicates what key of the map we are writing to or reading from.
 Here we declare a `number map` and store the values `5` and `-10.2` in the
 keys `1` and `5`, respectively.
 
-    :::ldpl
-    data:
-      myMap is number map
-    procedure:
-      store 5 in myMap:1 #Stores 5 in key 1 of myMap
-      store -10.2 in myMap:5 #Stores -10.2 in key 5 of myMap
+```ldpl
+data:
+  myMap is number map
+PROCEDURE
+  store 5 in myMap:1 #Stores 5 in key 1 of myMap
+  store -10.2 in myMap:5 #Stores -10.2 in key 5 of myMap
+```
 
 As stated before, map keys don't always have to be constant numbers.
 They can also be number variables, text and text variables, or even sub-indexes
 of lists or elements from other maps. For example:
 
-    :::ldpl
-    data:
-      myMap is number map
-      myOtherMap is number map
-      myVar is number
+```ldpl
+data:
+  myMap is number map
+  myOtherMap is number map
+  myVar is number
 
-    procedure:
-      store 17 in myVar
-      store 1 in myMap:"hello"
-      #Stores 1 in key "hello" of myMap
-      store 7 in myMap:myVar
-      #Stores 7 in a key equal to the current value of myVar
-      store 3 in myMap:myOtherMap:4
-      #Stores 3 in a key of equal value to the key of myMap with value equal to
-      #key 4 of myOtherMap
+PROCEDURE
+  store 17 in myVar
+  store 1 in myMap:"hello"
+  #Stores 1 in key "hello" of myMap
+  store 7 in myMap:myVar
+  #Stores 7 in a key equal to the current value of myVar
+  store 3 in myMap:myOtherMap:4
+  #Stores 3 in a key of equal value to the key of myMap with value equal to
+  #key 4 of myOtherMap
+```
 
 In fact, when you use a number value as a subindex for a map, it is silently
 casted into a text value. For example, `myMap:1` will be interpreted \(an thus,
@@ -702,7 +659,7 @@ See the following example:
 ```ldpl
 data:
   myMap is number map
-procedure:
+PROCEDURE
   display myMap:99
 ```
 
@@ -712,22 +669,17 @@ declared. This is because when you try to access an element that hasn't
 been declared yet, LDPL declares it for you and initializes it to its type
 default value.
 
-It's important to note that this very feature is a double-edged weapon. While
-you can use it to access uninitialized map keys, you cannot check if a value
-exists in a map without initializing it if it wasn't there before. Statements
-like **store key count of** and **store keys of** are provided as means to
-overcome this situation.
+This is handy, but just reading a missing key adds it to the map. To check
+whether a key exists before reading it, use `IF key IN myMap THEN`.
 
 In the **map statements** section, you'll find a collection of statements that
 can be used to work with maps.
 
-!!!warning
-    In older versions of LDPL, **map**s were called **vector**s.
-    Starting from LDPL 3.1.0 Diligent Dreadnoughtus, they have been renamed
-    to reflect the real data structure they represent. While it might still be
-    possible to call them vectors in code, and legacy code that declares maps
-    as vectors is and will continue to be supported, this nomenclature is
-    **deprecated** and shouldn't be used anymore.
+> [!WARNING]
+> In older versions of LDPL, **map**s were called **vector**s.
+> Starting from LDPL 3.1.0 Diligent Dreadnoughtus, they have been renamed
+> to reflect the real data structure they represent. While it might still be
+> possible to call them vectors in older code, use `MAP` in new programs.
 
 ## Multicontainers
 
@@ -735,10 +687,11 @@ As stated before, _"The name of a data type is composed of either a scalar
 data type name (**number** or **text**) or a container type plus one or more
 scalar or container type names."_ This means that you can declare variables like:
 
-    :::ldpl
-    myVariable is list of lists of text
-    myOtherVariable is map of lists of maps of maps of lists of maps of numbers
-    pleaseStop is list of maps of maps of lists of maps of maps of maps of lists of lists of maps of lists of lists of text
+```ldpl
+myVariable is list of lists of text
+myOtherVariable is map of lists of maps of maps of lists of maps of numbers
+pleaseStop is list of maps of maps of lists of maps of maps of maps of lists of lists of maps of lists of lists of text
+```
 
 These variables are called **multicontainers**. Multicontainers hold other
 containers, which can hold more containers or scalar values to an arbitrary
@@ -746,41 +699,43 @@ depth. For example, a `map of lists of text` is a **map** that holds **lists**
 of **text** values. You may access a value stored in a `map of lists of text`
 like so:
 
-    :::ldpl
-    display foo:"hi":0
+```ldpl
+display foo:"hi":0
+```
 
 where `hi` is the key used to access a list stored in the map, and `0` the
 index used to access a text value stored in the list that was stored in the
 map.
 
-If you want to push a list to a `list of lists` or a map to a `list of maps` you
-must use the `push list to _` and `push map to _` statements, respectively:
+Use `PUSH LIST` or `PUSH MAP` to add an empty collection, or pass a value
+of the matching type to `PUSH` to add a copy:
 
-    :::ldpl
-    data:
-        listOfMaps is list of maps of texts
-        listOfLists is list of lists of texts
-    procedure:
-        push map to listOfMaps
-        store "Hello!" in listOfMaps:0:"hi!"
-        # Pushes a map to listOfMaps and then stores
-        # the value "Hello!" in the key "hi!" of the pushed map
-        push list to listOfLists
-        push "Hello!" listOfLists:0
-        # Pushes a map to listOfLists and then pushes
-        # the value "Hello!" at index 0 of the pushed list
+```ldpl
+data:
+    listOfMaps is list of maps of texts
+    listOfLists is list of lists of texts
+PROCEDURE
+    push map to listOfMaps
+    in listOfMaps:0:"hi!" store "Hello!"
+    # Pushes a map to listOfMaps and then stores
+    # the value "Hello!" in the key "hi!" of the pushed map
+    push list to listOfLists
+    push "Hello!" to listOfLists:0
+    # Pushes a list to listOfLists and then pushes
+    # the value "Hello!" at index 0 of the pushed list
+```
 
 These will be explained in more detail in their respective sections.
 
 The LDPL compiler supports plural data-type names, as shown above. One can
 use `numbers` instead of `number`, `texts` instead of `text`,
-`lists` instead of `lists` and `maps`
+`lists` instead of `list` and `maps`
 instead of `map`. A `list of list of number` is the same as a `list of lists of numbers`.
 
-!!!Note
-    In LDPL 4.3, multicontainers were introduced with a right-to-left syntax.
-    A `map of list of text` was defined as `text list map`. This syntax is
-    still supported.
+> [!NOTE]
+> In LDPL 4.3, multicontainers were introduced with a right-to-left syntax.
+> A `map of list of text` was defined as `text list map`. This syntax is
+> still supported.
 
 ## Default Type Values
 
@@ -794,8 +749,8 @@ until it's changed.
  for **text maps**, where each element it contains is also initialized to `""`.
  * **Lists** are initialized empty by default and trying to access a
  non-existing index will result in an error.
- * Keys of **Maps of Lists** (`map of list`) are declared as empty lists of the
- scalar type of the multicontainer by default.
+ * **Maps** start empty. Newly accessed keys get their value type's default.
+ * **Structures** start with the default value of each field.
 
 ## Predeclared Variables
 
@@ -814,9 +769,9 @@ in the `argv` list \(_argument vector_\) will be the values of each argument
 passed \(in this case, `"argument1"` will be stored in `argv:0` and
 `"argument2"` in `argv:1`\).
 
-!!!hint
-    Given that `argv` is a **text list**, the values passed as arguments are
-    always stored as **text**, even numbers.
+> [!TIP]
+> Given that `argv` is a **text list**, the values passed as arguments are
+> always stored as **text**, even numbers.
 
 Naturally, if no arguments are passed to the program, the `argv` list will be
 empty.
@@ -841,46 +796,43 @@ description of what went wrong.
 The `errorcode` and `errortext` variables can be read and written like any other
 LDPL variable.
 
-!!!warning
-    When handling error checks, please bear in mind that the content of the
-    `errortext` variable may change in future releases of LDPL. The value
-    stored in `errorcode`, however, will not change and so that's the value
-    that should be used to check whether an operation ran successfully or not.
+> [!WARNING]
+> When handling error checks, please bear in mind that the content of the
+> `errortext` variable may change in future releases of LDPL. The value
+> stored in `errorcode`, however, will not change and so that's the value
+> that should be used to check whether an operation ran successfully or not.
 
 ---
 
 # Constants
 
-Constants are immutable `NUMBER` or `TEXT` values declared in the `DATA`
-section. Their value must be a literal known at compile time.
+A constant is a name for a value that stays the same. Put it in `DATA:`
+and give it a literal number or quoted text.
 
 ```ldpl
 DATA:
-MAXIMUM-RETRIES IS CONSTANT NUMBER WITH VALUE 5
-APPLICATION-NAME IS CONSTANT TEXT WITH VALUE "Example"
+    MAXIMUM-RETRIES IS CONSTANT NUMBER WITH VALUE 5
+    APPLICATION-NAME IS CONSTANT TEXT WITH VALUE "Dino Mail"
 
 PROCEDURE
-DISPLAY APPLICATION-NAME " retries " MAXIMUM-RETRIES LF
+    PRINT APPLICATION-NAME " will try up to " MAXIMUM-RETRIES " times."
 ```
 
-A constant can be used anywhere a number or text expression is accepted,
-including conditions, collection indexes, arithmetic, display statements, and
-procedure calls. It cannot be used as the destination of `STORE`, `ACCEPT`, an
-arithmetic statement, or a loop iteration variable. Attempts to modify it are
-compile-time errors.
+Read a constant as you would any other value. To change it, edit its
+declaration. Assigning to it, reading input into it, or using it as a
+loop counter is a compile error.
 
-LDPL passes sub-procedure parameters by reference. When a constant is passed as
-a parameter, the compiler passes a mutable temporary copy, using the same rule
-as literal parameters. Changes made by the sub-procedure therefore do not
-change the constant.
+An ordinary `CALL` can receive a constant as a temporary copy. A
+[returning sub-procedure](#expressions-and-returning-sub-procedures) can receive a constant by value.
+A parameter explicitly declared `REFERENCE` needs a writable variable.
 
 ---
 
 # Structures
 
-Structures group related values of different types into one statically typed
-value. Structure declarations appear before the `DATA` and `PROCEDURE`
-sections.
+When a few pieces of information belong together, give them a home.
+A structure lets you keep a person's name, age, and address together.
+Declare the structure before `DATA:` and `PROCEDURE`.
 
 ```ldpl
 STRUCTURE Address
@@ -916,11 +868,17 @@ The `:` operator is type-directed. On a structure it selects a field; on a list
 or map it selects an element. These accesses can be mixed freely:
 
 ```ldpl
-STORE "Alice" IN alice:name
-STORE "Córdoba" IN alice:address:city
-DISPLAY people:0:address:city
-DISPLAY directory:"alice":name
+IN alice:name STORE "Alice"
+IN alice:address:city STORE "Córdoba"
+PUSH alice TO people
+COPY alice TO directory:"alice"
+PRINT people:0:address:city
+PRINT directory:"alice":name
 ```
+
+Put the declarations and data section in one file, then put those
+instructions under `PROCEDURE`. It prints `Córdoba` and `Alice` on
+separate lines.
 
 Field names are checked at compile time. Selecting an unknown field or using a
 field with an incompatible statement produces an LDPL compiler error.
@@ -956,8 +914,9 @@ PUSH alice TO people
 COPY alice TO directory:"alice"
 ```
 
-Structures can be procedure parameters and local variables. Like all LDPL
-parameters, structure parameters are passed by reference:
+Structures can be procedure parameters and local variables. An ordinary
+sub-procedure receives a structure variable by reference, so it can change
+that variable:
 
 ```ldpl
 SUB-PROCEDURE HAVE-BIRTHDAY
@@ -966,8 +925,8 @@ person IS Person
 LOCAL DATA:
 new-age IS NUMBER
 PROCEDURE
-IN new-age SOLVE person:age + 1
-STORE new-age IN person:age
+IN new-age ADD person:age AND 1
+IN person:age STORE new-age
 END SUB-PROCEDURE
 ```
 
@@ -1021,14 +980,17 @@ Within the procedure section, every line can contain either a comment,
 a statement, a statement and a comment or be empty. No two statements can be
 written on the same line.
 
-An example procedure section may end up looking like this:
+Here's what that looks like with the variables declared above it:
 
-    :::ldpl
-    procedure:
-        store 5 in foo
-        store "hi there" in bar:"hi"
-        # Note that these are the variables
-        # declared in the data section above.
+```ldpl
+DATA:
+    foo IS NUMBER
+    bar IS MAP OF TEXT
+
+PROCEDURE
+    IN foo STORE 5
+    IN bar:"hi" STORE "hi there"
+```
 
 Code within the procedure section is executed from top to bottom,
 skipping sub-procedure declarations, unless they are explicitly called.
@@ -1056,52 +1018,56 @@ files in your program.
 
 The full syntax for declaring sub-procedures is this one:
 
-    :::ldpl
-    sub-procedure procedureName
-        parameters:
-            # parameters go here
-        local data:
-            # local variable declarations go here
-        procedure:
-            # code goes here
-    end sub-procedure
+```ldpl
+sub-procedure procedureName
+    parameters:
+        # parameters go here
+    local data:
+        # local variable declarations go here
+    PROCEDURE
+        # code goes here
+end sub-procedure
+```
 
 Or you may, as stated, use the shorter version:
 
-    :::ldpl
-    sub procedureName
-        parameters:
-            # parameters go here
-        local data:
-            # local variable declarations go here
-        procedure:
-            # code goes here
-    end sub
+```ldpl
+sub procedureName
+    parameters:
+        # parameters go here
+    local data:
+        # local variable declarations go here
+    PROCEDURE
+        # code goes here
+end sub
+```
 
 In context, the full declaration of a sub-procedure looks like this:
 
-    :::ldpl
-    data:
-        # ...
-    procedure:
-        # ...
-        sub mySubprocedure
-            parameters:
-                # ...
-            local data:
-                # ...
-            procedure:
-                # ...
-        end sub
+```ldpl
+data:
+    # ...
+PROCEDURE
+    # ...
+    sub mySubprocedure
+        parameters:
+            # ...
+        local data:
+            # ...
+        PROCEDURE
+            # ...
+    end sub
+```
 
 The **parameters** and local **data** sub-sections are optional (more on these
 later). If you decide to not include any of those sub-sections, you can skip
 the **procedure** tag altogether and just go ahead writing your code like this:
 
-    :::ldpl
-    sub someOtherSub
-        display "Hello there!" lf
-    end sub
+```ldpl
+sub someOtherSub
+    display "Hello there!" lf
+end sub
+```
 
 You cannot have more than one sub-procedure with the same name. Also,
 sub-procedure names must follow the guidelines stated in the **Naming Schemes**
@@ -1135,35 +1101,37 @@ At the start of the sub-procedure execution, all the variables declared in its
 each invocation of the function will have its own copy of the local variables.
 This is important if you want to implement recursive sub-procedures:
 
-    :::ldpl
-    data:
-        execution is number
-    procedure:
-        sub myRecursiveSub
-            local data:
-                myLocalVar is number
-            procedure:
-                in executions solve executions + 1
-                if executions is equal to 3 then
-                    return # We don't want this to run forever!
-                end if
-                display "[myLocalVar starts at " myLocalVar "!"
-                store executions in myLocalVar
-                call myRecursiveSub
-                display "I'm execution n°" myLocalVar "!]"
-        end sub
+```ldpl
+data:
+    executions is number
+PROCEDURE
+    sub myRecursiveSub
+        local data:
+            myLocalVar is number
+        PROCEDURE
+            in executions solve executions + 1
+            if executions is equal to 3 then
+                return # We don't want this to run forever!
+            end if
+            display "[myLocalVar starts at " myLocalVar "!"
+            store executions in myLocalVar
+            call myRecursiveSub
+            display "I'm execution n°" myLocalVar "!]"
+    end sub
 
-        call myRecursiveSub
+    call myRecursiveSub
+```
 
 That weird recursive function displays the following output:
 
-    :::text
-    [myLocalVar starts at 0![myLocalVar starts at 0!I'm execution Nº2!]I'm execution Nº1!]
+```text
+[myLocalVar starts at 0![myLocalVar starts at 0!I'm execution n°2!]I'm execution n°1!]
+```
 
-!!!hint
-    Most of the statements used in this example will be explained later.
-    Don't feel bad if you don't yet understand completely what that sub-procedure
-    does.
+> [!TIP]
+> Most of the statements used in this example will be explained later.
+> Don't feel bad if you don't yet understand completely what that sub-procedure
+> does.
 
 Variables declared within the **parameters** sub-section are quite different.
 When calling sub-procedures using the `call` statement, you may also use the
@@ -1173,20 +1141,22 @@ following the order they were declared in.
 
 For example, if you declare a sub-procedure like this:
 
-    :::ldpl
-    sub addTwoNumbers
-        parameters:
-            a is number
-            b is number
-            c is number
-        procedure:
-            # ...
-    end sub
+```ldpl
+sub addTwoNumbers
+    parameters:
+        a is number
+        b is number
+        c is number
+    PROCEDURE
+        # ...
+end sub
+```
 
 You may then call it like this:
 
-    :::ldpl
-    call addTwoNumbers with 5, 6, 7
+```ldpl
+call addTwoNumbers with 5, 6, 7
+```
 
 And `a` will take the value 5, `b` the value 6 and `c` the value 7.
 
@@ -1196,42 +1166,43 @@ pass a variable to a sub-procedure with the `with` keyword and its value is
 assigned to a parameter variable, if you modify that parameter variable the
 original variable will be modified as well. Let's see an example:
 
-    :::ldpl
-    data:
-        result is number
+```ldpl
+data:
+    result is number
 
-    procedure:
-        sub addTwoNumbers
-            parameters:
-                a is number
-                b is number
-                c is number
-            procedure:
-                in c solve a + b
-        end sub
+PROCEDURE
+    sub addTwoNumbers
+        parameters:
+            a is number
+            b is number
+            c is number
+        PROCEDURE
+            in c add a and b
+    end sub
 
-        # the variable result is initialized to 0 by default
-        call addTwoNumbers with 4, 5, result
-        display "The result is: " result "." lf
+    # the variable result is initialized to 0 by default
+    call addTwoNumbers with 4, 5, result
+    display "The result is: " result "." lf
+```
 
-!!!hint
-    The `in _ solve _` statement is used to solve mathematical expressions.
-    If you execute, for example, `in foo solve 5 + 6 - 8`, the result of solving
-    5 + 6 - 8 will be stored in the number variable `foo`.
+> [!TIP]
+> Read `in c add a and b` as “put the sum of `a` and `b` in `c`.”
 
 
 That code displays the following text:
 
-    :::text
-    The result is 9.
+```text
+The result is: 9.
+```
 
 This is because, as we called the variable with a variable as a parameter
 (`call addTwoNumbers with 4, 5, result`, **result** is the variable here) it was
 *somewhat* aliased to the local parameter variable `c` and, thus, when we
 solved `a + b` in `c`, we stored the result of `a + b` in `result`.
 
-Passing variables by reference lets you return results from your sub-procedure,
-as shown in the example above.
+Passing a variable by reference lets your sub-procedure change it, as shown
+above. When you'd like a sub-procedure to give you a value you can use in
+a calculation, see [returning sub-procedures](#expressions-and-returning-sub-procedures).
 
 ---
 
@@ -1254,18 +1225,20 @@ division, and modulo bind more tightly than addition and subtraction.
 Because hyphens are valid in LDPL names, binary subtraction must have spaces
 around `-`; `price - discount` subtracts, while `price-discount` is one name.
 
-Comparisons use `=`, `<>`, `<`, `>`, `<=`, and `>=`. Conditions compose with
-`NOT`, `AND`, and `OR`, in that precedence order. They can be used in `IF`,
+Comparisons use `=`, `<>`, `<`, `>`, `<=`, and `>=`. Use `NOT (condition)`
+to reverse a comparison, and `AND` or `OR` to join conditions. `AND` binds
+more tightly than `OR`. Conditions can be used in `IF`,
 `ELSE IF`, and `WHILE`:
 
 ```ldpl
-IF price * quantity >= 100 AND NOT SOLD-OUT(item) = 1 THEN
+IF price * quantity >= 100 AND NOT (SOLD-OUT(item) = 1) THEN
     DISPLAY "bulk order", LF
 END IF
 ```
 
-The existing English comparison forms, such as `IS GREATER THAN`, remain
-available.
+English forms such as `IS GREATER THAN` work with the comparison syntax
+in [control flow](#control-flow-statements). Use symbolic operators when comparing calculated
+values or the results of calls.
 
 ## Returning sub-procedures
 
@@ -1307,7 +1280,7 @@ SUB-PROCEDURE INCREMENT RETURNS NUMBER
 PARAMETERS:
 value IS REFERENCE NUMBER
 PROCEDURE
-IN value SOLVE value + 1
+INCREMENT value
 RETURN value
 END SUB-PROCEDURE
 ```
@@ -1324,8 +1297,8 @@ age IS NUMBER
 LOCAL DATA:
 result IS Person
 PROCEDURE
-STORE name IN result:name
-STORE age IN result:age
+IN result:name STORE name
+IN result:age STORE age
 RETURN result
 END SUB-PROCEDURE
 ```
@@ -1370,33 +1343,26 @@ The older space-separated form remains valid for simple output values.
 
 # Control Flow Statements
 
-!!!Note
-    While this section is up-to-date and complete, it has to be reformated
-    to be easier on the eyes. All UPPERCASE statement names and code should
-    be changed to lowercase.
+## `IN _ STORE _`
 
-## `STORE _ IN _`
-
-The `STORE` statement assigns a value to a variable.
+The `STORE` statement gives a number or text variable a new value. For
+example, `IN greeting STORE "Hello there!"` puts that text in `greeting`.
+The older `STORE "Hello there!" IN greeting` also works. To assign the
+result of a calculation, use `SET` as shown in [expressions](#expressions-and-returning-sub-procedures).
 
 **Syntax:**
 
-	:::ldpl
-	STORE <NUMBER-VAR or NUMBER or TEXT-VAR or TEXT> IN <NUMBER-VAR or TEXT-VAR>
+```ldpl
+IN <variable> STORE <number or text>
+```
 
 
 **Type Conversion Notes:**
 
 If the value to be stored is NUMBER and it's to be stored in a TEXT variable,
 the value will be converted to text, so `15` will be turned into `"15"`. If the
-value to be stored is a TEXT value two things can happen. If it contains any
-non-numeric characters \(for example letters, or more than one minus sign or
-more than one decimal point, for example `"--1.2"` or `"15a"`\) the conversion
-will fail and 0 will be stored in the NUMBER variable. If the TEXT contains a
-proper number, though, for example `"-416.419"` or `"89"` it will be converted
-to its number equivalent and stored in the variable. If a string literal depicting
-a number is preceded by leading zeros, these will be trimmed \(turning `0005`
-into `5`, `-0002.3` into `-2.3` and `00.23` into `0.23`\).
+destination is a NUMBER, use a numeric value. See [expressions](#expressions-and-returning-sub-procedures)
+for which types you can combine in a calculation.
 
 ## `IF _ IS _ THEN`
 
@@ -1476,7 +1442,7 @@ For example:
 DATA:
 	names IS TEXT LIST
 	length IS NUMBER
-PROCEDURE:
+PROCEDURE
 	GET LENGTH OF names IN length
 	IF length IS GREATER THAN 0 AND ( names:0 IS EQUAL TO "Alice" OR names:0 IS EQUAL TO "Bob" ) THEN
 		#Code
@@ -1491,14 +1457,14 @@ The `ELSE IF` statement is equivalent to writing an `IF` statement inside the `E
 
 **Syntax:**
 
-All the different `IF` variants of the [IF statement](#control-flow-statements) apply, just with `ELSE` added before them.
+Use the same kind of condition as in `IF`.
 
 **Example:**
 
 ```ldpl
 DATA:
 	name IS TEXT
-PROCEDURE:
+PROCEDURE
 	STORE "Mike" IN name
 	IF name IS equal to "John" THEN
 		DISPLAY "Hello there, John!" CRLF
@@ -1525,7 +1491,27 @@ WHILE <CONDITION> DO
 REPEAT
 ```
 
-The `<CONDITION>` that you can use are the same as the [IF](#control-flow-statements) statement ones.
+Use the same kind of condition as in `IF`.
+
+## `FOREVER DO`
+
+Use `FOREVER DO` when the loop should keep going until something inside
+it says to stop. `BREAK` leaves the loop.
+
+```ldpl
+DATA:
+    answer IS TEXT
+
+PROCEDURE
+    FOREVER DO
+        DISPLAY "Type quit to leave: "
+        ACCEPT answer
+        IF answer = "quit" THEN
+            BREAK
+        END IF
+    REPEAT
+    PRINT "See you next time!"
+```
 
 ## `FOR _ FROM _ TO _ STEP _ DO`
 
@@ -1570,12 +1556,12 @@ when counting down with `INCLUSIVE`.
 
 ## `FOR EACH _ IN _ DO`
 
-The `FOR EACH` statement repeatedly run the code in its body for every element in a given `LIST` or `MAP`. At the start of each iteration an element of the collection is assigned to a variable matching its type. This even works with multicontainers. For example, you can iterate a `NUMBER MAP LIST` using a `NUMBER MAP` as the iteration variable.
+`FOR EACH` visits the items of a list in order, starting at index `0`.
+Give it a variable of the list's item type. For example, use a `NUMBER MAP`
+variable to visit the items in a `LIST OF MAP OF NUMBER`.
 
-If the collection is a `LIST`, its elements will be iterated increasingly from index `0`, while in the case of a `MAP` all the elements will be iterated in no particular order.
-
-!!! info
-    Starting from LDPL 5 *Groovy Gualicho*, `FOR EACH` iterates over the may keys, instead of its elements. The iteration variable type must thus be `TEXT`.
+For a map, `FOR EACH` visits the **keys** in no particular order. Use a
+`TEXT` variable for the key and look up the value with `map:key`.
 
 **Syntax:**
 
@@ -1591,7 +1577,7 @@ REPEAT
 DATA:
 	letter IS TEXT
 	letters IS TEXT LIST
-PROCEDURE:
+PROCEDURE
 	PUSH "L" TO letters
 	PUSH "D" TO letters
 	PUSH "P" TO letters
@@ -1686,14 +1672,14 @@ LABEL <labelName>
 GOTO <labelName>
 ```
 
-!!!hint
-	Label names follow the naming rules stated in the **Identifier Naming Schemes** section of this documentation.
+> [!TIP]
+> Label names follow the naming rules stated in the **Identifier Naming Schemes** section of this documentation.
 
 
 **Example:**
 
 ```ldpl
-PROCEDURE:
+PROCEDURE
 	GOTO start
 
 	LABEL start
@@ -1747,14 +1733,14 @@ Bear in mind that a line in your program could match more than one statement: If
 **Example 1:**
 
 ```ldpl
-PROCEDURE:
+PROCEDURE
 	SUB-PROCEDURE displayNValueTimes
 	PARAMETERS:
 		value is number
 		times is number
 	LOCAL DATA:
 		i is number
-	PROCEDURE:
+	PROCEDURE
 		FOR i FROM 0 TO times STEP 1 DO
 		DISPLAY value " "
 		REPEAT
@@ -1768,7 +1754,7 @@ PROCEDURE:
 		times is number
 	LOCAL DATA:
 		i is number
-	PROCEDURE:
+	PROCEDURE
 		FOR i FROM 0 to times STEP 1 DO
 		DISPLAY value " "
 		REPEAT
@@ -1790,14 +1776,14 @@ PROCEDURE:
 ```ldpl
 DATA:
 	times is number
-PROCEDURE:
+PROCEDURE
 	SUB-PROCEDURE displayTValueTimes
 	PARAMETERS:
 		value is text
 		times is number
 	LOCAL DATA:
 		i is number
-	PROCEDURE:
+	PROCEDURE
 		FOR i FROM 0 to times STEP 1 DO
 			DISPLAY value " "
 		REPEAT
@@ -1811,10 +1797,10 @@ PROCEDURE:
 
 ## `CALL EXTERNAL _`
 
-!!!hint
-    This section talks about external sub-procedure calling for **C++ Extensions**. If
-    you have not read the section on C++ Extensions yet, ignore this and then come
-    back later.
+> [!TIP]
+> This section talks about external sub-procedure calling for **C++ Extensions**. If
+> you have not read the section on C++ Extensions yet, ignore this and then come
+> back later.
 
 
 The `CALL EXTERNAL` statement executes a SUB-PROCEDURE defined in an extension to LDPL, typically in C++. It otherwise operates the same as `CALL SUB-PROCEDURE`, except that external SUB-PROCEDURES do not receive parameters.
@@ -1833,50 +1819,96 @@ CALL EXTERNAL http-get
 
 ---
 
+# Parallel work
+
+`CALL PARALLEL` starts a sub-procedure on a separate thread. The main program
+keeps going. Use a sub-procedure with no parameters. When the main program
+exits, LDPL does not wait for background work to finish.
+
+If two threads share a variable, give its lock a name and use the same name
+everywhere you read or change the variable. `AWAIT LOCK` waits for the lock.
+`UNLOCK` lets another thread take it. Use a single name without spaces.
+
+```ldpl
+AWAIT LOCK counter
+INCREMENT count
+UNLOCK counter
+```
+
+Here is a complete example. The background job updates a flag while holding
+the lock. The main program checks the flag under the same lock and leaves
+the loop once the job is done.
+
+```ldpl
+DATA:
+    finished IS NUMBER
+    finished-here IS NUMBER
+
+PROCEDURE
+    CALL PARALLEL BACKGROUND-JOB
+    WHILE finished-here = 0 DO
+        AWAIT LOCK job-status
+        IN finished-here STORE finished
+        UNLOCK job-status
+        WAIT 10 MILLISECONDS
+    REPEAT
+    PRINT "All done!"
+
+    SUB BACKGROUND-JOB
+        AWAIT LOCK job-status
+        IN finished STORE 1
+        UNLOCK job-status
+    END SUB
+```
+
+Keep the locked part short. Release the lock before you return from a
+sub-procedure or ask the user to type something.
+
+---
+
 # Modules
 
-Modules give included LDPL source files an explicit namespace. Import a file
-before the importing program's `DATA` and `PROCEDURE` sections:
+When a program starts to outgrow one file, give the extra file a name with
+`IMPORT`. That name is a *namespace*. It tells LDPL which file you mean when
+two files have a procedure or variable with the same name.
+
+Save this as `greetings.ldpl`:
 
 ```ldpl
-IMPORT HTTP FROM "http.ldpl"
-```
-
-The equivalent file-first form is:
-
-```ldpl
-IMPORT "http.ldpl" AS HTTP
-```
-
-The imported file is an ordinary LDPL source file with its own optional
-structures and `DATA` section and its own required `PROCEDURE` section. Its
-module-level executable statements run as initialization code before the
-importing file's procedure statements.
-
-Every module-level declaration is qualified by the import name:
-
-```ldpl
-CALL HTTP:GET WITH url, response
-DISPLAY HTTP:DEFAULT-TIMEOUT LF
-
 DATA:
-reply IS HTTP:Response
+    GREETING IS CONSTANT TEXT WITH VALUE "Hello, "
+
+PROCEDURE
+    SUB WELCOME RETURNS TEXT
+        PARAMETERS:
+            name IS TEXT
+        PROCEDURE
+            RETURN GREETING + name + "!"
+    END SUB
 ```
 
-Returning module procedures are expression calls:
+Save this next to it as `hello.ldpl`:
 
 ```ldpl
-SET reply TO HTTP:GET(url)
+IMPORT GREETINGS FROM "greetings.ldpl"
+
+PROCEDURE
+    PRINT GREETINGS:WELCOME("Ada")
 ```
 
-Inside `http.ldpl`, these names are written without the `HTTP:` prefix. This
-lets the module refer naturally to its own globals, constants, structures, and
-sub-procedures while preventing collisions with the importing program.
+Build with `ldpl hello.ldpl` and run `./hello-bin`. You'll see `Hello, Ada!`.
+Inside `greetings.ldpl`, the procedure can use `GREETING` directly. In the
+main file you would write `GREETINGS:GREETING` to access it.
 
-The `:` remains type-directed. The first colon in `HTTP:response` selects an
-export from a module; later colons select structure fields or collection
-elements, so expressions such as `HTTP:last-response:headers:"content-type"`
-work naturally.
+Put imports before `DATA:` and `PROCEDURE`. LDPL looks for the imported file
+relative to the file that imports it. `IMPORT "greetings.ldpl" AS GREETINGS`
+is the equivalent file-first form. Any top-level instructions in the imported
+file run before the main program's procedure statements.
+
+The same prefix works for types and ordinary calls. If a module named
+`LIBRARY` declares a type `Book`, declare a variable as `book IS LIBRARY:Book`.
+`CALL LIBRARY:OPEN WITH book` would call a regular procedure named `OPEN`
+in that module.
 
 Import names must be unique within a compilation. `INCLUDE` remains available
 for intentional textual inclusion without a namespace.
@@ -1887,7 +1919,8 @@ for intentional textual inclusion without a namespace.
 
 ## `DISPLAY`
 
-The `DISPLAY` statement outputs the values passed to the output stream. `CRLF` means line break and is a sugar syntax for the `"\n"` escape sequence.
+`DISPLAY` writes values to the screen. Add `LF` to move to a new line.
+`CRLF` writes a carriage return followed by a line feed.
 
 **Syntax:**
 
@@ -1904,7 +1937,8 @@ DISPLAY "Hello, " nameVariable "! This is a number -> " 89.1 " :)" CRLF
 ## `PRINT`
 
 The `PRINT` statement outputs the values passed to the output stream and then prints a line break. It's
-equivalent to using `DISPLAY` with a `CRLF` at the end.
+equivalent to using `DISPLAY` with a line feed at the end. When printing
+expressions, separate the values with commas.
 
 **Syntax:**
 
@@ -1941,18 +1975,12 @@ EXECUTE <TEXT or TEXT-VAR>
 **Example 1:**
 
 ```ldpl
-# Prepare the command to execute
-IN myTextVar JOIN "echo " myVariable " >> myFile"
-# Execute it
-EXECUTE myTextVar
+IN working-directory EXECUTE AND STORE OUTPUT OF "pwd"
 ```
 
-**Example 2:**
-
-```ldpl
-# Execute "dir" to list the files in the current directory under Windows
-EXECUTE "dir"
-```
+Use a declared `TEXT` variable to capture the output. Plain `EXECUTE` runs
+the command and discards its standard output. Pass only commands you trust.
+The system shell interprets the text.
 
 ## `EXECUTE _ AND STORE OUTPUT IN _`
 
@@ -1961,7 +1989,7 @@ The `EXECUTE - AND STORE OUTPUT IN` executes the specified command and stores an
 **Syntax:**
 
 ```ldpl
-EXECUTE <TEXT or TEXT-VAR> AND STORE OUTPUT IN <TEXT-VAR>
+IN <TEXT-VAR> EXECUTE AND STORE OUTPUT OF <TEXT or TEXT-VAR>
 ```
 
 ## `EXECUTE _ AND STORE EXIT CODE IN _`
@@ -1971,7 +1999,7 @@ The `EXECUTE - AND STORE EXIT CODE IN` executes the specified command and stores
 **Syntax:**
 
 ```ldpl
-EXECUTE <TEXT or TEXT-VAR> AND STORE EXIT CODE IN <NUM-VAR>
+IN <NUMBER-VAR> EXECUTE AND STORE EXIT CODE OF <TEXT or TEXT-VAR>
 ```
 
 ## `ACCEPT _ UNTIL EOF`
@@ -1992,13 +2020,13 @@ The `LOAD FILE` statement loads the contents of a file into a text variable.
 **Syntax:**
 
 ```ldpl
-LOAD FILE <TEXT or TEXT-VAR> IN <TEXT-VAR>
+IN <TEXT-VAR> LOAD FILE <TEXT or TEXT-VAR>
 ```
 
 **Example:**
 
 ```ldpl
-LOAD FILE "myFolder/myTextFile.txt" IN myVariable
+IN myVariable LOAD FILE "myFolder/myTextFile.txt"
 ```
 
 **Error Codes:**
@@ -2008,8 +2036,8 @@ If the LOAD operation should fail, the following values will be returned into th
 * `ERRORCODE`: 1
 * `ERRORTEXT`: "The file '&lt;filename&gt;' couldn't be opened."
 
-!!!warning
-	Always use the `ERRORCODE` variable to check if the operation was successful or not. Do **not** use `ERRORTEXT` for anything else than displaying the error found, as its contents may change in future releases of LDPL.
+> [!WARNING]
+> Always use the `ERRORCODE` variable to check if the operation was successful or not. Do **not** use `ERRORTEXT` for anything else than displaying the error found, as its contents may change in future releases of LDPL.
 
 ## `WRITE _ TO FILE _`
 
@@ -2072,10 +2100,8 @@ If the APPEND operation should fail, the `ERRORCODE` and `ERRORTEXT` variables w
 
 # Text operations
 
-!!!Note
-    While this section is up-to-date and complete, it has to be reformated
-    to be easier on the eyes. All UPPERCASE statement names and code should
-    be changed to lowercase.
+Text in LDPL uses UTF-8. A character and a byte are different things.
+For example, `"你好"` has two characters and takes six bytes.
 
 ## `IN _ JOIN _`
 
@@ -2102,7 +2128,7 @@ will store
 in `myTextVariable`.
 
 
-## `REPLACE _ WITH _ FROM _ IN _`
+## `IN _ REPLACE _ FROM _ WITH _`
 
 
 The `REPLACE` statement finds and replaces every occurrence of a value with another within a third value. The result is then stored in a TEXT variable.
@@ -2110,13 +2136,13 @@ The `REPLACE` statement finds and replaces every occurrence of a value with anot
 **Syntax:**
 
 ```ldpl
-REPLACE <NUMBER, NUMBER-VAR, TEXT-VAR or TEXT> FROM <NUMBER, NUMBER-VAR, TEXT-VAR or TEXT> WITH <NUMBER, NUMBER-VAR, TEXT-VAR or TEXT> IN <TEXT-VAR>
+IN <destination> REPLACE <old> FROM <original> WITH <new>
 ```
 
 **Example:**
 
 ```ldpl
-REPLACE "COBOL" FROM "COBOL is great!" WITH "LDPL" IN sentiment
+IN sentiment REPLACE "COBOL" FROM "COBOL is great!" WITH "LDPL"
 DISPLAY sentiment crlf
 ```
 
@@ -2126,7 +2152,7 @@ Outputs:
 LDPL is great!
 ```
 
-## `SPLIT _ BY _ IN _`
+## `IN _ SPLIT _ BY _`
 
 
 The `SPLIT` statement breaks up a single TEXT variable into multiple parts based on another TEXT variable and puts those parts into sub-indexes of a `TEXT LIST`, starting at the NUMBER `0` and incrementing by whole numbers. This allows you to break up a text sentence into multiple parts by splitting on spaces, for example. Or to split a file into lines by splitting on `"\n"`
@@ -2136,7 +2162,7 @@ To break TEXT into individual characters, split by the empty string of `""`.
 **Syntax:**
 
 ```ldpl
-SPLIT <TEXT-VAR or TEXT> BY <TEXT-VAR or TEXT> IN <TEXT-LIST>
+IN <TEXT-LIST> SPLIT <TEXT-VAR or TEXT> BY <TEXT-VAR or TEXT>
 ```
 
 **Example:**
@@ -2144,8 +2170,8 @@ SPLIT <TEXT-VAR or TEXT> BY <TEXT-VAR or TEXT> IN <TEXT-LIST>
 ```ldpl
 DATA:
 	parts IS TEXT LIST
-PROCEDURE:
-	SPLIT "Hello there!" BY " " IN parts
+PROCEDURE
+	IN parts SPLIT "Hello there!" BY " "
 	display parts:0 crlf parts:1 crlf
 ```
 
@@ -2161,8 +2187,8 @@ there!
 ```ldpl
 DATA:
 	parts IS TEXT LIST
-PROCEDURE:
-	SPLIT "onomatopoeia" BY "" IN parts
+PROCEDURE
+	IN parts SPLIT "onomatopoeia" BY ""
 	DISPLAY parts:3 " is M " crlf
 ```
 
@@ -2172,54 +2198,54 @@ will output:
 m is M
 ```
 
-## `GET CHARACTER AT _ FROM _ IN _`
+## `IN _ GET CHARACTER AT _ FROM _`
 
 The `GET CHARACTER AT` statement gets the character at the position indicated by the NUMBER value from the TEXT value and stores it in a TEXT variable.
 
 **Syntax:**
 
 ```ldpl
-GET CHARACTER AT <NUMBER-VAR or NUMBER> FROM <TEXT-VAR or TEXT> IN <TEXT-VAR>
+IN <TEXT-VAR> GET CHARACTER AT <NUMBER-VAR or NUMBER> FROM <TEXT-VAR or TEXT>
 ```
 
-## `GET LENGTH OF _ IN _`
+## `IN _ GET LENGTH OF _`
 
 The `GET LENGTH OF` statement counts the number of characters in the passed TEXT and stores that number in the NUMBER variable.
 
 **Syntax:**
 
 ```ldpl
-GET LENGTH OF <TEXT-VAR or TEXT> IN <NUMBER-VAR>
+IN <NUMBER-VAR> GET LENGTH OF <TEXT-VAR or TEXT>
 ```
 
-## `GET BYTE COUNT OF _ IN _`
+## `IN _ GET BYTE COUNT OF _`
 
 The `GET BYTE COUNT OF` statement counts the bytes in the passed TEXT and stores that number in the NUMBER variable.
 
 **Syntax:**
 
 ```ldpl
-GET BYTE COUNT OF <TEXT-VAR or TEXT> IN <NUMBER-VAR>
+IN <NUMBER-VAR> GET BYTE COUNT OF <TEXT-VAR or TEXT>
 ```
 
-## `GET ASCII CHARACTER _ IN _`
+## `IN _ GET ASCII CHARACTER _`
 
 The `GET ASCII CHARACTER` statement stores the character with the ASCII code passed in NUMBER or NUMBER-VAR in TEXT-VAR.
 
 **Syntax:**
 
 ```ldpl
-GET ASCII CHARACTER <NUMBER or NUMBER-VAR> IN <TEXT-VAR>
+IN <TEXT-VAR> GET ASCII CHARACTER <NUMBER or NUMBER-VAR>
 ```
 
-## `GET CHARACTER CODE OF _ IN _`
+## `IN _ GET CHARACTER CODE OF _`
 
 The `GET CHARACTER CODE OF` statement stores the ASCII code of the character passed in TEXT or TEXT-VAR in NUMBER-VAR. Will fail if the length of the string passed in TEXT or TEXT-VAR is not 1.
 
 **Syntax:**
 
-```c
-GET CHARACTER CODE OF <TEXT or TEXT-VAR> IN <NUMBER-VAR>
+```ldpl
+IN <NUMBER-VAR> GET CHARACTER CODE OF <TEXT or TEXT-VAR>
 ```
 
 **Error Codes:**
@@ -2229,18 +2255,21 @@ Multi-byte characters \(like emojis and non-ASCII characters\) cannot be parsed 
 * `ERRORCODE`: 1
 * `ERRORTEXT`: "Multibyte character received \(probably UTF-8\). Can't be parsed into a single number."
 
-!!!warning
-	Always use the `ERRORCODE` variable to check if the operation was successful or not. Do **not** use `ERRORTEXT` for anything else than displaying the error found, as its contents may change in future releases of LDPL.
+> [!WARNING]
+> Always use the `ERRORCODE` variable to check if the operation was successful or not. Do **not** use `ERRORTEXT` for anything else than displaying the error found, as its contents may change in future releases of LDPL.
 
 
-## `STORE QUOTE _ IN _`
+## `IN _ STORE QUOTE`
 
-The `STORE QUOTE IN` statement allows you to store multiple lines in a single TEXT variable. Between the `STORE QUOTE IN` and `END QUOTE` statements whitespace is preserved literally, escape codes like `\t` and `\e` work the same as they do in regular text variables \(and can themselves be escaped using `\\`\), and double quotes \(`"`\) don't need to be escaped.
+Use `IN destination STORE QUOTE` to put several lines in a single text
+variable. Finish the block with `END QUOTE` on its own line. You can type
+double quotes directly inside the block. The ending line break is dropped.
+Use `IN destination STORE TRIMMED QUOTE` to trim the edges of each line.
 
 **Syntax:**
 
-```python
-STORE QUOTE IN <TEXT-VAR>
+```ldpl
+IN <TEXT-VAR> STORE QUOTE
 	#Text goes here
 END QUOTE
 ```
@@ -2251,18 +2280,18 @@ END QUOTE
 DATA:
 template IS TEXT
 
-PROCEDURE:
-STORE QUOTE IN template
+PROCEDURE
+IN template STORE QUOTE
 <html>
 	<head><title>{{title}}</title></head>
 	<body>{{body}}</body>
 </html>
 END QUOTE
 
-# ...code to use the template...
+PRINT template
 ```
 
-## `GET INDEX OF _ FROM _ IN _`
+## `IN _ GET INDEX OF _ FROM _`
 
 
 The `GET INDEX OF - FROM - IN` statement stores in a NUMBER variable the position of the first occurrence of a specified value in a string or TEXT variable. The first position of a string \(the first letter\) is considered to be the position number `0`. The value `-1` is stored if there are no occurrences.
@@ -2270,7 +2299,7 @@ The `GET INDEX OF - FROM - IN` statement stores in a NUMBER variable the positio
 **Syntax:**
 
 ```ldpl
-GET INDEX OF <TEXT or TEXT-VAR> FROM <TEXT or TEXT-VAR> IN <NUMBER-VAR>
+IN <NUMBER-VAR> GET INDEX OF <TEXT or TEXT-VAR> FROM <TEXT or TEXT-VAR>
 ```
 
 **Example:**
@@ -2278,20 +2307,20 @@ GET INDEX OF <TEXT or TEXT-VAR> FROM <TEXT or TEXT-VAR> IN <NUMBER-VAR>
 ```ldpl
 DATA:
 	position IS NUMBER
-PROCEDURE:
-	GET INDEX OF "is" FROM "LDPL is nice!" IN position
+PROCEDURE
+	IN position GET INDEX OF "is" FROM "LDPL is nice!"
 	DISPLAY position CRLF
 	# Will display 5.
 ```
 
-## `COUNT _ FROM _ IN _`
+## `IN _ COUNT _ FROM _`
 
 The `COUNT - FROM - IN` statement counts all the appearances of a string in another string and stores that value in a NUMBER variable.
 
 **Syntax:**
 
 ```ldpl
-COUNT <TEXT or TEXT-VAR> FROM <TEXT or TEXT-VAR> IN <NUMBER-VAR>
+IN <NUMBER-VAR> COUNT <TEXT or TEXT-VAR> FROM <TEXT or TEXT-VAR>
 ```
 
 **Example:**
@@ -2299,20 +2328,20 @@ COUNT <TEXT or TEXT-VAR> FROM <TEXT or TEXT-VAR> IN <NUMBER-VAR>
 ```ldpl
 DATA:
 	count IS NUMBER
-PROCEDURE:
-	COUNT "the" FROM "the cat is called theodore" IN count
+PROCEDURE
+	IN count COUNT "the" FROM "the cat is called theodore"
 	DISPLAY count CRLF
 	# Will display 2, as the can be found two times in that sentence.
 ```
 
-## `SUBSTRING _ FROM _ LENGTH _ IN _`
+## `IN _ SUBSTRING _ FROM _ LENGTH _`
 
 The `SUBSTRING - FROM - LENGTH - IN` statement extracts parts of a string, beginning at the character at the specified position and storing in the destination TEXT variable the specified number of characters.
 
 **Syntax:**
 
 ```ldpl
-SUBSTRING <TEXT or TEXT-VAR> FROM <NUMBER or NUMBER-VAR> LENGTH <NUMBER or NUMBER-VAR> IN <TEXT-VAR>
+IN <TEXT-VAR> SUBSTRING <TEXT or TEXT-VAR> FROM <NUMBER or NUMBER-VAR> LENGTH <NUMBER or NUMBER-VAR>
 ```
 
 **Example:**
@@ -2320,14 +2349,14 @@ SUBSTRING <TEXT or TEXT-VAR> FROM <NUMBER or NUMBER-VAR> LENGTH <NUMBER or NUMBE
 ```ldpl
 DATA:
 	foo IS TEXT
-PROCEDURE:
-	SUBSTRING "Hello there!" FROM 1 LENGTH 4 IN foo
+PROCEDURE
+	IN foo SUBSTRING "Hello there!" FROM 1 LENGTH 4
 	# This will extract 4 characters from position 1
 	DISPLAY foo CRLF
 	# Will display "ello"
 ```
 
-## `TRIM _ IN`
+## `IN _ TRIM _`
 
 
 The `TRIM - IN` statement removes whitespace from both sides of a string and stores the resulting string in a TEXT variable.
@@ -2335,7 +2364,7 @@ The `TRIM - IN` statement removes whitespace from both sides of a string and sto
 **Syntax:**
 
 ```ldpl
-TRIM <TEXT or TEXT-VAR> IN <TEXT-VAR>
+IN <TEXT-VAR> TRIM <TEXT or TEXT-VAR>
 ```
 
 **Example:**
@@ -2343,20 +2372,21 @@ TRIM <TEXT or TEXT-VAR> IN <TEXT-VAR>
 ```ldpl
 DATA:
 	foo IS TEXT
-PROCEDURE:
-	TRIM "    hello there!         " IN foo
+PROCEDURE
+	IN foo TRIM "    hello there!         "
 	DISPLAY foo CRLF
 	# Will display "hello there!"
 ```
 
-## `CONVERT _ TO UPPERCASE IN _`
+## `IN _ CONVERT _ TO UPPERCASE`
 
-The `CONVERT - TO UPPERCASE IN` statement converts all the characters in a string to uppercase and stores the resulting string in a TEXT variable.
+`CONVERT` changes ASCII letters to uppercase and stores the result in a
+TEXT variable.
 
 **Syntax:**
 
 ```ldpl
-CONVERT <TEXT or TEXT-VAR> TO UPPERCASE IN <TEXT-VAR>
+IN <TEXT-VAR> CONVERT <TEXT or TEXT-VAR> TO UPPERCASE
 ```
 
 **Example:**
@@ -2364,20 +2394,21 @@ CONVERT <TEXT or TEXT-VAR> TO UPPERCASE IN <TEXT-VAR>
 ```ldpl
 DATA:
 	greeting IS TEXT
-PROCEDURE:
-	CONVERT "hello there!" TO UPPERCASE IN greeting
+PROCEDURE
+	IN greeting CONVERT "hello there!" TO UPPERCASE
 	DISPLAY greeting CRLF
 	# Will display "HELLO THERE!"
 ```
 
-## `CONVERT _ TO LOWERCASE IN _`
+## `IN _ CONVERT _ TO LOWERCASE`
 
-The `CONVERT - TO LOWERCASE IN` statement converts all the characters in a string to lowercase and stores the resulting string in a TEXT variable.
+`CONVERT` changes ASCII letters to lowercase and stores the result in a
+TEXT variable.
 
 **Syntax:**
 
 ```ldpl
-CONVERT <TEXT or TEXT-VAR> TO LOWERCASE IN <TEXT-VAR>
+IN <TEXT-VAR> CONVERT <TEXT or TEXT-VAR> TO LOWERCASE
 ```
 
 **Example:**
@@ -2385,8 +2416,8 @@ CONVERT <TEXT or TEXT-VAR> TO LOWERCASE IN <TEXT-VAR>
 ```ldpl
 DATA:
 	greeting IS TEXT
-PROCEDURE:
-	CONVERT "HELLO THERE!" TO LOWERCASE IN greeting
+PROCEDURE
+	IN greeting CONVERT "HELLO THERE!" TO LOWERCASE
 	DISPLAY greeting CRLF
 	# Will display "hello there!"
 ```
@@ -2395,20 +2426,21 @@ PROCEDURE:
 
 # Arithmetic
 
-!!!Note
-    For new code, `SET destination TO <expression>` supports typed, composable
-    expressions and returning procedure calls. See
-    [Expressions and returning sub-procedures](#expressions-and-returning-sub-procedures). `IN ... SOLVE`
-    remains available for compatibility and simple numeric calculations.
+> [!NOTE]
+> For new code, `SET destination TO <expression>` supports typed, composable
+> expressions and returning procedure calls. See
+> [Expressions and returning sub-procedures](#expressions-and-returning-sub-procedures). `IN ... SOLVE`
+> remains available for compatibility and simple numeric calculations.
 
-!!!Note
-    Starting on LDPL 5.2.1, all arithmetic statements also accept an IN-first synonym. This
-    means that in addition to writing `ADD 1 AND 2 IN myVar`, you can now also write
-    `IN myVar ADD 1 AND 2`.
+When a statement puts its answer in another variable, you can put that
+variable first. Read `IN total ADD price AND tax` as “put the sum of price
+and tax in total.” The older `ADD price AND tax IN total` also works.
 
 ## `IN _ SOLVE _`
 
-The `IN - SOLVE` statement will solve a simple arithmetic expression and place the result in a NUMBER variable. Only `+`, `-`, `/`, `*` operators, NUMBER values, and TEXT values can be used in a MATH-EXPRESSION. Other LDPL arithmetic functions, like `floor` and `modulo`, are not supported by this statement and should be used as standalone statements. TEXT values will be implicitly converted to NUMBERs using the same algorithm as the one used in `store _ in _`.
+`IN ... SOLVE` evaluates an arithmetic expression and puts the answer in a
+number variable. Use it with numbers and the operators `+`, `-`, `/`, and
+`*`. In new code, `SET` also lets you use calls and modulo in a calculation.
 
 Spaces **must** be used to separate numbers, variables and operators.
 
@@ -2435,7 +2467,7 @@ DATA:
 Radius is NUMBER
 Area is NUMBER
 
-PROCEDURE:
+PROCEDURE
 DISPLAY "Enter Radius: "
 ACCEPT Radius
 
@@ -2470,7 +2502,7 @@ The `CEIL` statement rounds up the value of NUMBER-VAR to the nearest higher int
 CEIL <NUMBER-VAR>
 ```
 
-## `FLOOR _ IN _`
+## `IN _ FLOOR _`
 
 The `FLOOR _ IN _` statement rounds down the value of NUMBER-VAR to the nearest lower integer
 and stores the result in a NUMBER variable.
@@ -2478,10 +2510,10 @@ and stores the result in a NUMBER variable.
 **Syntax:**
 
 ```ldpl
-FLOOR <NUMBER-VAR> IN <NUMBER-VAR>
+IN <NUMBER-VAR> FLOOR <NUMBER-VAR>
 ```
 
-## `CEIL _ IN _`
+## `IN _ CEIL _`
 
 The `CEIL _ IN _` statement rounds up the value of NUMBER-VAR to the nearest higher integer
 and stores the result in a NUMBER variable.
@@ -2489,119 +2521,119 @@ and stores the result in a NUMBER variable.
 **Syntax:**
 
 ```ldpl
-CEIL <NUMBER-VAR> IN <NUMBER-VAR>
+IN <NUMBER-VAR> CEIL <NUMBER-VAR>
 ```
 
-## `ADD _ AND _ IN _`
+## `IN _ ADD _ AND _`
 
 The `ADD` statement adds two NUMBER values and stores the result in a NUMBER variable.
 
 **Syntax:**
 
 ```ldpl
- ADD <NUMBER-VAR or NUMBER> AND <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+ IN <NUMBER-VAR> ADD <NUMBER-VAR or NUMBER> AND <NUMBER-VAR or NUMBER>
 ```
 
-## `SUBTRACT _ FROM _ IN _`
+## `IN _ SUBTRACT _ FROM _`
 
 The `SUBTRACT` statement subtracts two NUMBER values and stores the result in a NUMBER variable.
 
 **Syntax:**
 
 ```ldpl
- SUBTRACT <NUMBER-VAR or NUMBER> FROM <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+ IN <NUMBER-VAR> SUBTRACT <NUMBER-VAR or NUMBER> FROM <NUMBER-VAR or NUMBER>
 ```
 
-## `MULTIPLY _ BY _ IN _`
+## `IN _ MULTIPLY _ BY _`
 
 The `MULTIPLY` statement multiplies two NUMBER values and stores the result in a NUMBER variable.
 
 **Syntax:**
 
 ```ldpl
- MULTIPLY <NUMBER-VAR or NUMBER> BY <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+ IN <NUMBER-VAR> MULTIPLY <NUMBER-VAR or NUMBER> BY <NUMBER-VAR or NUMBER>
 ```
 
 
-## `DIVIDE _ BY _ IN _`
+## `IN _ DIVIDE _ BY _`
 
 The `DIVIDE` statement divides two NUMBER values and stores the result in a NUMBER variable.
 
 **Syntax:**
 
 ```ldpl
- DIVIDE <NUMBER-VAR or NUMBER> BY <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+ IN <NUMBER-VAR> DIVIDE <NUMBER-VAR or NUMBER> BY <NUMBER-VAR or NUMBER>
 ```
 
-## `MODULO _ BY _ IN _`
+## `IN _ MODULO _ BY _`
 
 The `MODULO` statement calculates the remainder of the modulo operation between two NUMBER values and stores the result in a NUMBER variable.
 
 **Syntax:**
 
 ```ldpl
- MODULO <NUMBER-VAR or NUMBER> BY <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+ IN <NUMBER-VAR> MODULO <NUMBER-VAR or NUMBER> BY <NUMBER-VAR or NUMBER>
 ```
 
 
-## `GET RANDOM IN _`
+## `IN _ GET RANDOM`
 
 The `GET RANDOM` statement stores a random value between 0 \(inclusive\) and 1 \(noninclusive\) in a NUMBER variable.
 
 **Syntax:**
 
 ```ldpl
-GET RANDOM IN <NUMBER-VAR>
+IN <NUMBER-VAR> GET RANDOM
 ```
 
-## `RAISE _ TO _ IN _`
+## `IN _ RAISE _ TO _`
 
 The `RAISE <a> TO <b> IN <c>` statement calculates `a^b` and stores the result in `c`.
 
 **Syntax:**
 
 ```ldpl
-RAISE <NUMBER-VAR or NUMBER> TO <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+IN <NUMBER-VAR> RAISE <NUMBER-VAR or NUMBER> TO <NUMBER-VAR or NUMBER>
 ```
 
-## `LOG _ IN _`
+## `IN _ LOG _`
 
 The `LOG _ IN _` statement calculates the natural logarithm of a NUMBER and stores the result in a NUMBER variable.
 
 **Syntax:**
 
 ```ldpl
-LOG <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+IN <NUMBER-VAR> LOG <NUMBER-VAR or NUMBER>
 ```
 
-## `SIN _ IN _`
+## `IN _ SIN _`
 
 The `SIN _ IN _` statement calculates the sine of a NUMBER and stores the result in a NUMBER variable.
 
 **Syntax:**
 
 ```ldpl
-SIN <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+IN <NUMBER-VAR> SIN <NUMBER-VAR or NUMBER>
 ```
 
-## `COS _ IN _`
+## `IN _ COS _`
 
 The `COS _ IN _` statement calculates the cosine of a NUMBER and stores the result in a NUMBER variable.
 
 **Syntax:**
 
 ```ldpl
-COS <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+IN <NUMBER-VAR> COS <NUMBER-VAR or NUMBER>
 ```
 
-## `TAN _ IN _`
+## `IN _ TAN _`
 
 The `TAN _ IN _` statement calculates the tangent of a NUMBER and stores the result in a NUMBER variable.
 
 **Syntax:**
 
 ```ldpl
-TAN <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+IN <NUMBER-VAR> TAN <NUMBER-VAR or NUMBER>
 ```
 
 ## `INCREMENT _`
@@ -2628,10 +2660,8 @@ DECREMENT <NUMBER-VAR>
 
 # Lists
 
-!!!Note
-    While this section is up-to-date and complete, it has to be reformated
-    to be easier on the eyes. All UPPERCASE statement names and code should
-    be changed to lowercase.
+Lists keep items in order. Start with `PUSH` to add something, then use
+`list:0` to read the first item.
 
 ## `FIND _ IN _ INTO _`
 
@@ -2674,8 +2704,9 @@ The `PUSH - TO` statement is used to add elements to a LIST. When you push an el
 **Syntax:**
 
 ```ldpl
-PUSH <NUMBER-VAR or NUMBER> TO <NUMBER-LIST>
-PUSH <TEXT-VAR or TEXT> TO <TEXT-LIST>
+PUSH <value> TO <list>
+PUSH LIST TO <list of lists>
+PUSH MAP TO <list of maps>
 ```
 
 **Example:**
@@ -2683,12 +2714,14 @@ PUSH <TEXT-VAR or TEXT> TO <TEXT-LIST>
 ```ldpl
 DATA:
 	foo IS TEXT LIST
-PROCEDURE:
+PROCEDURE
 	PUSH "First index" TO foo
 	PUSH "Second index" TO foo
 ```
 
 In the above example, `foo` now contains the value `"First index"` at index `0` and the value `"Second index"` at index `1`.
+The value must match the list's item type. Use `PUSH LIST` or `PUSH MAP`
+to add an empty list or map.
 
 ## `CLEAR`
 
@@ -2717,7 +2750,7 @@ COPY <NUMBER-LIST> TO <NUMBER-LIST>
 DATA:
 	foo IS TEXT LIST
 	bar IS TEXT LIST
-PROCEDURE:
+PROCEDURE
 	PUSH "Hello there!" TO foo
 	PUSH "How are you?" TO foo
 	COPY foo TO bar
@@ -2725,14 +2758,14 @@ PROCEDURE:
 	# Will display "Hello there! How are you?"
 ```
 
-## `GET LENGTH OF _ IN _`
+## `IN _ GET LENGTH OF _`
 
 The `GET LENGTH OF - IN` statement stores the amount of elements stored in a LIST \(or, analogously, the length of the LIST\) into a numeric variable.
 
 **Syntax:**
 
 ```ldpl
-GET LENGTH OF <LIST> IN <NUMBER-VAR>
+IN <NUMBER-VAR> GET LENGTH OF <LIST>
 ```
 
 **Example:**
@@ -2741,10 +2774,10 @@ GET LENGTH OF <LIST> IN <NUMBER-VAR>
 DATA:
 	foo IS TEXT LIST
 	count IS NUMBER
-PROCEDURE:
+PROCEDURE
 	PUSH "Hello there!" TO foo
 	PUSH "How are you?" TO foo
-	STORE LENGTH OF foo IN count
+	IN count GET LENGTH OF foo
 	DISPLAY count CRLF
 	# Will display 2
 ```
@@ -2775,7 +2808,7 @@ REMOVE ELEMENT AT <NUMBER-VAR or NUMBER> FROM <LIST>
 ```ldpl
 DATA:
 	foo IS TEXT LIST
-PROCEDURE:
+PROCEDURE
 	PUSH "Hello there!" TO foo
 	PUSH "How are you?" TO foo
 	REMOVE ELEMENT AT 0 FROM foo
@@ -2787,10 +2820,8 @@ PROCEDURE:
 
 # Maps
 
-!!!Note
-    While this section is up-to-date and complete, it has to be reformated
-    to be easier on the eyes. All UPPERCASE statement names and code should
-    be changed to lowercase.
+Use a map when you want to look up something by a key, such as a name.
+Try `IF "cat" IN animals THEN` to check for a key without adding it.
 
 ## `CLEAR`
 
@@ -2819,7 +2850,7 @@ COPY <NUMBER-MAP> TO <NUMBER-MAP>
 DATA:
 	foo IS TEXT MAP
 	bar IS TEXT MAP
-PROCEDURE:
+PROCEDURE
 	STORE "Hello there!" IN foo:0
 	STORE "How are you?" IN foo:7
 	COPY foo TO bar
@@ -2828,14 +2859,14 @@ PROCEDURE:
 ```
 
 
-## `GET KEY COUNT OF _ IN _`
+## `IN _ GET KEY COUNT OF _`
 
 The `GET KEY COUNT OF - IN` statement stores the amount of elements \(or, analogously, keys\) stored in a MAP into a numeric variable.
 
 **Syntax:**
 
 ```ldpl
-GET KEY COUNT OF <MAP> IN <NUMBER-VAR>
+IN <NUMBER-VAR> GET KEY COUNT OF <MAP>
 ```
 
 **Example:**
@@ -2844,23 +2875,24 @@ GET KEY COUNT OF <MAP> IN <NUMBER-VAR>
 DATA:
 	foo IS TEXT MAP
 	count IS NUMBER
-PROCEDURE:
+PROCEDURE
 	STORE "Hello there!" IN foo:0
 	STORE "How are you?" IN foo:7
-	GET KEY COUNT OF foo IN count
+	IN count GET KEY COUNT OF foo
 	DISPLAY count CRLF
 	# Will display 2
 ```
 
 
-## `GET KEYS OF _ IN _`
+## `IN _ GET KEYS OF _`
 
-The `GET KEYS OF - IN` statement stores all the keys of a MAP into a TEXT LIST. Say you have a MAP with keys `0`, `"cat"` and `"dog"`. The elements these keys point to are not important. Using the `GET KEYS OF` statement, you can copy the keys of this MAP to a LIST. Thus, the resulting LIST will \(for example\) have the value `0` at index 0, the value `"cat"` at index 1 and the value `"dog"` at index 2. This statement is thus used to find all the keys of a particular MAP.
+`GET KEYS OF` replaces the destination list with the map's keys as text.
+Their order can vary. Run `SORT` on the list if you want alphabetical order.
 
 **Syntax:**
 
 ```ldpl
-GET KEYS OF <MAP> IN <TEXT-LIST>
+IN <TEXT-LIST> GET KEYS OF <MAP>
 ```
 
 **Example:**
@@ -2869,17 +2901,16 @@ GET KEYS OF <MAP> IN <TEXT-LIST>
 DATA:
 	foo IS TEXT MAP
 	bar IS TEXT LIST
-PROCEDURE:
+PROCEDURE
 	STORE "Hello there!" IN foo:0
 	STORE "How are you?" IN foo:7
 	STORE "I like cats" IN foo:"cat"
 	STORE "I love dogs" IN foo:"dog"
 	STORE "LDPL is nice" IN foo:3
-	GET KEYS OF foo IN bar
+	IN bar GET KEYS OF foo
 ```
 
 At the end of the execution of the previous excerpt of code, the `TEXT LIST` called `bar` will contain the values `"0"`, `"7"`, `"cat"`, `"dog"` and `"3"` at indexes that are consecutive integers starting at zero.
-
 
 ---
 
@@ -2887,7 +2918,8 @@ At the end of the execution of the previous excerpt of code, the `TEXT LIST` cal
 
 ## `WAIT _ MILLISECONDS` / `WAIT _` /  `SLEEP _`
 
-The `WAIT` (or `SLEEP`) statement pauses the execution of a program for the given number of milliseconds.
+`WAIT` pauses the current thread. A thousand milliseconds is one second,
+so `WAIT 1000 MILLISECONDS` gives your program a moment to catch its breath.
 
 **Syntax:**
 
@@ -2899,67 +2931,68 @@ WAIT <NUMBER or NUMBER-VAR>
 SLEEP <NUMBER or NUMBER-VAR>
 ```
 
-## `get year in _`
+## `IN _ GET YEAR`
 
-The `get year in _` stores the current year number in the passed number variable.
+`GET YEAR` stores the year according to the system's local clock.
+The month, day, hour, minutes, and seconds also use local time.
 
 **Syntax:**
 
 ```ldpl
-get year in <number-var>
+IN <number-var> GET YEAR
 ```
 
-## `get month in _`
+## `IN _ GET MONTH`
 
 The `get month in _` stores the current month number (1 - 12) in the passed number variable.
 
 **Syntax:**
 
 ```ldpl
-get month in <number-var>
+IN <number-var> GET MONTH
 ```
 
-## `get day in _`
+## `IN _ GET DAY`
 
 The `get day in _` stores the current day of the month (1 - 31) in the passed number variable.
 
 **Syntax:**
 
 ```ldpl
-get day in <number-var>
+IN <number-var> GET DAY
 ```
 
-## `get hour in _`
+## `IN _ GET HOUR`
 
 The `get hour in _` stores the current hour in the passed number variable.
 
 **Syntax:**
 
 ```ldpl
-get hour in <number-var>
+IN <number-var> GET HOUR
 ```
 
-## `get minutes in _`
+## `IN _ GET MINUTES`
 
 The `get minutes in _` stores the current minutes in the passed number variable.
 
 **Syntax:**
 
 ```ldpl
-get minutes in <number-var>
+IN <number-var> GET MINUTES
 ```
 
-## `get seconds in _`
+## `IN _ GET SECONDS`
 
 The `get seconds in _` stores the current seconds in the passed number variable.
 
 **Syntax:**
 
 ```ldpl
-get seconds in <number-var>
+IN <number-var> GET SECONDS
 ```
 
-## `get epoch in _`
+## `IN _ GET EPOCH`
 
 The `get epoch in _` stores the current Unix time (the number of seconds that
 have elapsed since the Unix epoch, that is the time 00:00:00 UTC on 1 January
@@ -2968,17 +3001,17 @@ have elapsed since the Unix epoch, that is the time 00:00:00 UTC on 1 January
 **Syntax:**
 
 ```ldpl
-get epoch in <number-var>
+IN <number-var> GET EPOCH
 ```
 
-## `get elapsed milliseconds in _`
+## `IN _ GET ELAPSED MILLISECONDS`
 
 The `get elapsed milliseconds in _` stores the number of elapsed milliseconds since the program start in the passed number variable.
 
 **Syntax:**
 
 ```ldpl
-get elapsed milliseconds in <number-var>
+IN <number-var> GET ELAPSED MILLISECONDS
 ```
 
 ---
@@ -2988,19 +3021,27 @@ get elapsed milliseconds in <number-var>
 `TRY`, `ON ERROR`, and `END TRY` provide structured handling for LDPL
 operations that report failures through `ERRORCODE` and `ERRORTEXT`.
 
+Save this as `read-notes.ldpl`:
+
 ```ldpl
-TRY
-    LOAD FILE filename IN contents
-    DISPLAY contents
-ON ERROR
-    DISPLAY "Could not load the file: " errortext LF
-END TRY
+DATA:
+    contents IS TEXT
+
+PROCEDURE
+    TRY
+        IN contents LOAD FILE "notes.txt"
+        DISPLAY contents
+    ON ERROR
+        PRINT "Could not read your notes. " errortext
+    END TRY
 ```
 
-Entering `TRY` clears any previous error. After each statement in its body,
-LDPL checks `ERRORCODE`; a nonzero value skips the remainder of the body and
-enters `ON ERROR`. The handler can inspect both predefined error variables.
-Leaving `END TRY` normally marks the error as handled and clears them.
+Build it and run the resulting `./read-notes-bin`. Try it once without
+`notes.txt`, then create that file with a short line of text and run it again.
+
+Entering `TRY` clears the previous error. If an operation in its body sets
+`ERRORCODE` to a nonzero value, execution moves to `ON ERROR`. There you can
+look at `ERRORCODE` and `ERRORTEXT`. Reaching `END TRY` normally clears both.
 
 Use `RAISE ERROR <text>` to create an error explicitly:
 
@@ -3018,7 +3059,7 @@ Handlers may be nested. `RAISE ERROR` without a message is valid only in an
 ```ldpl
 TRY
     TRY
-        LOAD FILE filename IN contents
+        IN contents LOAD FILE filename
     ON ERROR
         DISPLAY "Adding context before re-raising." LF
         RAISE ERROR
@@ -3028,9 +3069,9 @@ ON ERROR
 END TRY
 ```
 
-This mechanism handles errors represented by `ERRORCODE` and errors raised
-explicitly. Fatal runtime violations—including out-of-range list access—still
-terminate the program, as do exceptions thrown directly by C++ extensions.
+`TRY` handles failures reported through the LDPL error variables and errors
+raised explicitly by LDPL. An out-of-range list access still stops the program.
+Exceptions thrown directly by C++ extensions fall outside this mechanism.
 
 ---
 
@@ -3058,7 +3099,8 @@ void CPPFUNCTION(){
 call external cppFunction
 ```
 
-**External variables** (declared in a C++ file) should be **re-declared** again in your LDPL data section with the same type they have in the C++ file, appending to their type the `extenal` keyword. This allows programmers to extend LDPL with new features or to wrap 3rd party libraries and re-use their functionality.
+Declare a C++ variable again in your LDPL data section with the matching
+type and the `EXTERNAL` keyword. That lets the two files share the variable.
 
 ```c++
 // In C++
@@ -3079,7 +3121,10 @@ If LDPL lacks some feature that C++ might offer, for example graphics or network
 you might find yourself in the need of writing a C++ extension (provided an extension
 for what you are looking for has not been already written, of course).
 
-Extensions can create variables and functions that are accessible from LDPL through the `call external` and `external` data type keyword, as explained in the previous section. Typically, all you need is a single `.cpp` file that you include from your LDPL source using the `extension` keyword (explained in the **Code Structure** section of this documentation), but you may also include `.o` files, `.a` files, or any combination of them all.
+Extensions can create variables and functions accessible through
+`CALL EXTERNAL` and `IS EXTERNAL`. Include a C++11 source file with
+`EXTENSION "file.cpp"`. To link a library, pass a link option with `FLAG`,
+for example `FLAG "-lSDL2"`.
 
 ### Functions
 
@@ -3097,23 +3142,25 @@ Because LDPL does not _know_ the name of any variables or functions declared in 
 For example, this function in a file called **add.cpp**
 
 ```cpp
+#include <iostream>
+
 void PROMPT_ADD()
 {
-  int a, b, sum;
-  cout << "1st number: ";
-  cin >> a;
-  cout << "2nd number: ";
-  cin >> b;
-  cout << "sum: " << sum << end;
+    int first, second;
+    std::cout << "First number? ";
+    if (!(std::cin >> first)) return;
+    std::cout << "Second number? ";
+    if (!(std::cin >> second)) return;
+    std::cout << "Sum: " << first + second << '\n';
 }
 ```
 
 can be accessed from LDPL in the following way
 
 ```ldpl
-external "add.cpp"
+extension "add.cpp"
 
-procedure:
+PROCEDURE
     call external prompt_add
 ```
 
@@ -3153,12 +3200,13 @@ The LDPL compiler provides the data types `ldpl_number`, `ldpl_text`, `ldpl_list
 them, just use them as if they were declared and the LDPL compiler will add the declarations and definitions for you
 once the extension is compiled.
 
- * The `ldpl_number` data type is just a rename for `double`.
+ * `ldpl_number` is the runtime's `LdplNumber` type, which can hold a large
+   integer or a double-precision floating-point value.
  * The `ldpl_text` data type is a special UTF-8 string class used just like the regular C++ `std::string` class, with the exception that if you want to get an `std::string` from an `ldpl_text` you can call the `ldpl_text` method `ldpl_text::str_rep()` to get the `std::string` representation of an `ldpl_text`. Just like you would use `std::string::c_str()` to get the C `char*` representation of an `std::string`.
  * The `ldpl_list<T>` data type represents an `std::vector` with a special `[]` operator overload.
  * The `ldpl_map<T>` data type represents an `std::unordered_map` with special `[]` operator overloadings.
 
-You can read the definition of these data types on the [ldpl_lib.cpp](https://github.com/Lartu/ldpl/blob/master/src/ldpl_lib.cpp) file of the LDPL source repository.
+You can read the type definitions in [ldpl_lib.cpp](src/ldpl_lib/ldpl_lib.cpp).
 
 ### Accessing Variables in C++ Functions
 
@@ -3178,9 +3226,9 @@ data:
     b is external number
     sum is external number
 
-procedure:
-    store 100 in a
-    store 250 in b
+PROCEDURE
+    in a store 100
+    in b store 250
     call external add
     display sum lf
 ```
@@ -3189,18 +3237,19 @@ Building and running this program will print `350`.
 
 ## Building C++ Extensions
 
-Extensions are easy to build: when compiling your LDPL program, use the `extension` keyword (explained in detail in the **Code Structure** section of this documentation) to add `.cpp` files, `.o` files, or `.a` files to your LDPL project. They will be included in your program and become available using the `external` statements.
+Keep your `.cpp` file next to the LDPL source and use `EXTENSION` to include
+it. Paths are relative to the LDPL file that declares the extension.
 
 If your C++ extension files require extra flags to be passed to the C++ compiler in order to compile \(for example, `-lSDL` when working with SDL\) you can use the `flag` statement (explained in detail in the **Code Structure** section of this documentation) to pass flags to the C++ compiler.
 
-    :::ldpl
-    external "otherFile.cpp"
-    flag "-fpermisive"
-    flag "-lSDL2"
-    data:
-        #...
-    procedure:
-        #...
+```ldpl
+extension "otherFile.cpp"
+flag "-lSDL2"
+data:
+    #...
+PROCEDURE
+    #...
+```
 
 ## "Hello World" C++ Example
 
@@ -3216,7 +3265,7 @@ File **simple.ldpl**:
 ```ldpl
 extension "simple.cpp"
 
-procedure:
+PROCEDURE
 call external simple
 
 ```
@@ -3256,7 +3305,7 @@ int myCPPFunction(){
 Once that's taken care of, you can declare your external sub-procedure as any other sub-procedure in LDPL by prepending the identifier `external` to the sub-procedure declaration:
 
 ```ldpl
-external sub-procedure myExternalSub
+external sub-procedure helloWorld
     #...
 end sub-procedure
 ```
@@ -3264,12 +3313,13 @@ end sub-procedure
 or just
 
 ```ldpl
-external sub myExternalSub
+external sub helloWorld
     #...
 end sub
 ```
 
-These sub-procedures can be called from LDPL like you would call any other sub-procedure, but their names must follow the external identifier naming scheme detailed in the **Naming Schemes** section of this documentation as any other C++ interfacing identifier.
+To invoke one from LDPL, use `CALL EXTERNAL helloWorld`. Use the same external
+naming rules for both C++ functions and LDPL sub-procedures marked `EXTERNAL`.
 
 
 ## External Variables
@@ -3289,5 +3339,3 @@ data:
     rl-prompt is external text
     window.size is external number
 ```
-
-

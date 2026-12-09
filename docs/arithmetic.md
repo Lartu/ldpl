@@ -1,17 +1,18 @@
-!!!Note
-    For new code, `SET destination TO <expression>` supports typed, composable
-    expressions and returning procedure calls. See
-    [Expressions and returning sub-procedures](expressions.md). `IN ... SOLVE`
-    remains available for compatibility and simple numeric calculations.
+> [!NOTE]
+> For new code, `SET destination TO <expression>` supports typed, composable
+> expressions and returning procedure calls. See
+> [Expressions and returning sub-procedures](expressions.md). `IN ... SOLVE`
+> remains available for compatibility and simple numeric calculations.
 
-!!!Note
-    Starting on LDPL 5.2.1, all arithmetic statements also accept an IN-first synonym. This
-    means that in addition to writing `ADD 1 AND 2 IN myVar`, you can now also write
-    `IN myVar ADD 1 AND 2`.
+When a statement puts its answer in another variable, you can put that
+variable first. Read `IN total ADD price AND tax` as “put the sum of price
+and tax in total.” The older `ADD price AND tax IN total` also works.
 
 ## `IN _ SOLVE _`
 
-The `IN - SOLVE` statement will solve a simple arithmetic expression and place the result in a NUMBER variable. Only `+`, `-`, `/`, `*` operators, NUMBER values, and TEXT values can be used in a MATH-EXPRESSION. Other LDPL arithmetic functions, like `floor` and `modulo`, are not supported by this statement and should be used as standalone statements. TEXT values will be implicitly converted to NUMBERs using the same algorithm as the one used in `store _ in _`.
+`IN ... SOLVE` evaluates an arithmetic expression and puts the answer in a
+number variable. Use it with numbers and the operators `+`, `-`, `/`, and
+`*`. In new code, `SET` also lets you use calls and modulo in a calculation.
 
 Spaces **must** be used to separate numbers, variables and operators.
 
@@ -19,13 +20,13 @@ As in actual arithmetic, `*` and `/` have higher precedence than `+` and `-` , w
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 IN <NUMBER-VAR> SOLVE <MATH-EXPRESSION>
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 IN myNumVariable SOLVE 1 + 1
 ```
 
@@ -33,13 +34,13 @@ Will set the value of `myNumVariable` to `2`.
 
 **Area of Circle:**
 
-```coffeescript
+```ldpl
 DATA:
 Radius is NUMBER
 Area is NUMBER
 
-PROCEDURE:
-DISPLAY "Enter Radius: " 
+PROCEDURE
+DISPLAY "Enter Radius: "
 ACCEPT Radius
 
 IN Area SOLVE 3.14159 * (Radius * Radius)
@@ -59,7 +60,7 @@ The `FLOOR` statement rounds down the value of NUMBER-VAR to the nearest lower i
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 FLOOR <NUMBER-VAR>
 ```
 
@@ -69,142 +70,142 @@ The `CEIL` statement rounds up the value of NUMBER-VAR to the nearest higher int
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 CEIL <NUMBER-VAR>
 ```
 
-## `FLOOR _ IN _`
+## `IN _ FLOOR _`
 
 The `FLOOR _ IN _` statement rounds down the value of NUMBER-VAR to the nearest lower integer
 and stores the result in a NUMBER variable.
 
 **Syntax:**
 
-```coffeescript
-FLOOR <NUMBER-VAR> IN <NUMBER-VAR>
+```ldpl
+IN <NUMBER-VAR> FLOOR <NUMBER-VAR>
 ```
 
-## `CEIL _ IN _`
+## `IN _ CEIL _`
 
 The `CEIL _ IN _` statement rounds up the value of NUMBER-VAR to the nearest higher integer
 and stores the result in a NUMBER variable.
 
 **Syntax:**
 
-```coffeescript
-CEIL <NUMBER-VAR> IN <NUMBER-VAR>
+```ldpl
+IN <NUMBER-VAR> CEIL <NUMBER-VAR>
 ```
 
-## `ADD _ AND _ IN _`
+## `IN _ ADD _ AND _`
 
 The `ADD` statement adds two NUMBER values and stores the result in a NUMBER variable.
 
 **Syntax:**
 
-```coffeescript
- ADD <NUMBER-VAR or NUMBER> AND <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+```ldpl
+ IN <NUMBER-VAR> ADD <NUMBER-VAR or NUMBER> AND <NUMBER-VAR or NUMBER>
 ```
 
-## `SUBTRACT _ FROM _ IN _`
+## `IN _ SUBTRACT _ FROM _`
 
 The `SUBTRACT` statement subtracts two NUMBER values and stores the result in a NUMBER variable.
 
 **Syntax:**
 
-```coffeescript
- SUBTRACT <NUMBER-VAR or NUMBER> FROM <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+```ldpl
+ IN <NUMBER-VAR> SUBTRACT <NUMBER-VAR or NUMBER> FROM <NUMBER-VAR or NUMBER>
 ```
 
-## `MULTIPLY _ BY _ IN _`
+## `IN _ MULTIPLY _ BY _`
 
 The `MULTIPLY` statement multiplies two NUMBER values and stores the result in a NUMBER variable.
 
 **Syntax:**
 
-```coffeescript
- MULTIPLY <NUMBER-VAR or NUMBER> BY <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+```ldpl
+ IN <NUMBER-VAR> MULTIPLY <NUMBER-VAR or NUMBER> BY <NUMBER-VAR or NUMBER>
 ```
 
 
-## `DIVIDE _ BY _ IN _`
+## `IN _ DIVIDE _ BY _`
 
 The `DIVIDE` statement divides two NUMBER values and stores the result in a NUMBER variable.
 
 **Syntax:**
 
-```coffeescript
- DIVIDE <NUMBER-VAR or NUMBER> BY <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+```ldpl
+ IN <NUMBER-VAR> DIVIDE <NUMBER-VAR or NUMBER> BY <NUMBER-VAR or NUMBER>
 ```
 
-## `MODULO _ BY _ IN _`
+## `IN _ MODULO _ BY _`
 
 The `MODULO` statement calculates the remainder of the modulo operation between two NUMBER values and stores the result in a NUMBER variable.
 
 **Syntax:**
 
-```coffeescript
- MODULO <NUMBER-VAR or NUMBER> BY <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+```ldpl
+ IN <NUMBER-VAR> MODULO <NUMBER-VAR or NUMBER> BY <NUMBER-VAR or NUMBER>
 ```
 
 
-## `GET RANDOM IN _`
+## `IN _ GET RANDOM`
 
 The `GET RANDOM` statement stores a random value between 0 \(inclusive\) and 1 \(noninclusive\) in a NUMBER variable.
 
 **Syntax:**
 
-```coffeescript
-GET RANDOM IN <NUMBER-VAR>
+```ldpl
+IN <NUMBER-VAR> GET RANDOM
 ```
 
-## `RAISE _ TO _ IN _`
+## `IN _ RAISE _ TO _`
 
 The `RAISE <a> TO <b> IN <c>` statement calculates `a^b` and stores the result in `c`.
 
 **Syntax:**
 
-```coffeescript
-RAISE <NUMBER-VAR or NUMBER> TO <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+```ldpl
+IN <NUMBER-VAR> RAISE <NUMBER-VAR or NUMBER> TO <NUMBER-VAR or NUMBER>
 ```
 
-## `LOG _ IN _`
+## `IN _ LOG _`
 
 The `LOG _ IN _` statement calculates the natural logarithm of a NUMBER and stores the result in a NUMBER variable.
 
 **Syntax:**
 
-```coffeescript
-LOG <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+```ldpl
+IN <NUMBER-VAR> LOG <NUMBER-VAR or NUMBER>
 ```
 
-## `SIN _ IN _`
+## `IN _ SIN _`
 
 The `SIN _ IN _` statement calculates the sine of a NUMBER and stores the result in a NUMBER variable.
 
 **Syntax:**
 
-```coffeescript
-SIN <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+```ldpl
+IN <NUMBER-VAR> SIN <NUMBER-VAR or NUMBER>
 ```
 
-## `COS _ IN _`
+## `IN _ COS _`
 
 The `COS _ IN _` statement calculates the cosine of a NUMBER and stores the result in a NUMBER variable.
 
 **Syntax:**
 
-```coffeescript
-COS <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+```ldpl
+IN <NUMBER-VAR> COS <NUMBER-VAR or NUMBER>
 ```
 
-## `TAN _ IN _`
+## `IN _ TAN _`
 
 The `TAN _ IN _` statement calculates the tangent of a NUMBER and stores the result in a NUMBER variable.
 
 **Syntax:**
 
-```coffeescript
-TAN <NUMBER-VAR or NUMBER> IN <NUMBER-VAR>
+```ldpl
+IN <NUMBER-VAR> TAN <NUMBER-VAR or NUMBER>
 ```
 
 ## `INCREMENT _`
@@ -213,7 +214,7 @@ The `INCREMENT _` statement adds 1 to the value of a NUMBER variable.
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 INCREMENT <NUMBER-VAR>
 ```
 
@@ -223,6 +224,6 @@ The `DECREMENT _` statement subtracts 1 from the value of a NUMBER variable.
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 DECREMENT <NUMBER-VAR>
 ```

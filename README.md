@@ -1,63 +1,37 @@
 
 <p align="center">
-  <img src="https://github.com/Lartu/ldpl/blob/master/images/ldpl-4.0-logo-white-stroke.png">
+  <img src="images/ldpl-4.0-logo-white-stroke.png" alt="LDPL">
   <br><br>
-  <img src="https://img.shields.io/badge/last_release-5.1.0_'Groovy_Gualicho'-green.svg">
+  <a href="https://github.com/Lartu/ldpl/releases"><img src="https://img.shields.io/badge/LDPL-releases-green" alt="LDPL releases"></a>
   <img src="https://img.shields.io/badge/license-Apache_2.0-orange">
-  <!--<img src="https://github.com/Lartu/ldpl/actions/workflows/clang-format-check.yml/badge.svg">-->
   <a href="https://t.me/ldpllang"><img src="https://img.shields.io/badge/-LDPL_on_Telegram-red?color=blue&logo=telegram&logoColor=white"></a>
 </p>
 
-[**LDPL**](https://www.ldpl-lang.org/) is a powerful, general-purpose compiled programming language built
-to be **expressive**, **readable**, **fast**, and **easy to learn**. Inspired by the best parts of older languages such as COBOL,
-it uses plain-English syntax and supports Unicode natively!
+**LDPL** is a general-purpose compiled language with plain-English syntax.
+Inspired by the best parts of older languages such as COBOL, LDPL is built
+to be expressive, readable, fast, and easy to learn. It comes with UTF-8
+text, lists, maps, structures, and modules. You can also extend it with C++.
 
-This repository contains the [source code](https://github.com/Lartu/ldpl/tree/master/src)
-and [releases](https://github.com/Lartu/ldpl/releases) of the LDPL compiler, along with
-the full documentation and the complete LDPL website.
+This checkout follows LDPL 5.2, *Happy Harpymimus*. It includes the compiler,
+the handbook, and the [source for the project homepage](website/index.html).
 
-```ruby
-# Hello There Example
--- DATA --
-name IS TEXT
-i IS NUMBER
-  
--- PROCEDURE --
-DISPLAY "Hello there, what's your name?"
-ACCEPT name
-# Greet the user in Chinese ten times.
-FOR i FROM 0 TO 10 DO
+```ldpl
+DATA:
+    name IS TEXT
+
+PROCEDURE
+    DISPLAY "Hello there, what's your name? "
+    ACCEPT name
     PRINT "你好, " name "!"
-REPEAT
 ```
-
-Easy as pie and highly readable, LDPL supports multiple data types and programming patterns.
-It can easily interface with C and C++ code and libraries, supports arbitrarily large integer arithmetic,
-and makes both procedural and parallel programming straightforward.
-LDPL is a full-fledged language that has been battle-tested in production systems.
-
-> [!IMPORTANT]
-> LDPL 5.2, the current development version, is stable and up to date. The rest of this repository, however, still needs a bit of tidying up.
-> I am actively working on it, and you can expect things to improve over the coming days!
->
-> **What needs to be done**
-> - ~Improve and update the documentation; ship it with the project and drop the ReadTheDocs dependency.~
-> - ~Remove MkDocs, Snapcraft, and any other unused build/publish tooling.~
-> - Update all README files.
-> - Update the LDPL website to reflect this.
-> - Consolidate the documentation and the website into this repository so everything lives in one place.
->
-> Version 5.1, the previous release, has a number of known issues. Please build and use 5.2 whenever possible.
-> 
-> _Lartu (Last updated: July 4th, 2026)_
 
 ## LDPL Philosophy
 
 LDPL is designed to be easy to understand, learn, write, and use, because we believe coding should feel that way.
-Compiling LDPL code is effortless and straightforward: a single, flagless command is enough to build any source.
-Every statement in the language performs one, and only one, function, regardless of context.
-The compiler takes care of the complex, low-level details such as encoding, sockets, floating-point comparisons, and more, transparently for the user.
-LDPL makes difficult things feel easy.
+Most programs build with one command. Statements should read like instructions
+you can follow one line at a time, and a statement should mean the same thing
+wherever you meet it. The compiler and runtime take care of details
+such as building a native executable and representing UTF-8 text.
 
 We know this philosophy can lead to slightly longer source code, more verbose statements, and extra steps to reach a solution — but the goal is to make coding in LDPL simpler, clearer, and more enjoyable than in other languages.
 
@@ -68,22 +42,33 @@ LDPL is a language that reassures you that everything will be okay!
 
 ## Installing LDPL
 
-To install LDPL, simply clone this repository, navigate to the cloned directory, open a terminal, and run `make` followed by `make install`. That's it! 
+On Linux or macOS, you’ll need `make` and a C++11-capable compiler available as
+`c++`. From a terminal, run:
 
-LDPL requires only **C++11** to compile and run, and it works out of the box on Unix systems such as Linux and macOS.
+```sh
+git clone https://github.com/Lartu/ldpl.git
+cd ldpl
+make PREFIX="$HOME/.local"
+make install PREFIX="$HOME/.local"
+export PATH="$HOME/.local/bin:$PATH"
+ldpl --version
+```
 
-![Contributing Dinosaur](https://github.com/Lartu/ldpl/blob/master/images/tutorial-logo.png)
+This installs LDPL in your own account. If you prefer `/usr/local` and
+can write there, run `make` and `make install` without a prefix. Use the
+same prefix for both steps, since LDPL looks for its runtime there.
+
+![Contributing Dinosaur](images/tutorial-logo.png)
 
 ## Learning LDPL
 
-If you want to learn how to code in LDPL, the best way is to read the documentation and explore a few examples.
+Start with [your first program](DOCUMENTATION.md#your-first-program), or find a
+topic in the [Markdown handbook](DOCUMENTATION.md) and its [plain-text edition](DOCUMENTATION.txt).
+Once you’ve tried the greeting, the handbook has complete examples for
+[structures](DOCUMENTATION.md#structures), [modules](DOCUMENTATION.md#modules), and
+[recovering from errors](DOCUMENTATION.md#safe-error-handling).
 
-The complete LDPL documentation is included as a single [Markdown edition](DOCUMENTATION.md) and a terminal-friendly [plain-text edition](DOCUMENTATION.txt). Its editable source chapters remain in [`docs/`](docs). Rebuild the editions with `docs/build-single-file.sh` followed by `docs/build-text-file.rb`.
-
-![Learning Dinosaur](https://github.com/Lartu/ldpl/blob/master/images/reference-logo.png)
-
-> [!IMPORTANT]
-> The examples will be linked here soon — we are working on it!
+![Learning Dinosaur](images/reference-logo.png)
 
 ## How to use this compiler
 
@@ -94,17 +79,17 @@ Once the compiler is set up, write some LDPL source code, for example `source.ld
 Then compile the source code using `ldpl source.ldpl`.
 The compiled executable binary will be saved as `source-bin`.
 
-For more information about the compiler, run `ldpl -h` or refer to the [docs](https://docs.ldpl-lang.org/#the-ldpl-compiler).
+For more information about the compiler, run `ldpl -h` or see the [compiler options](DOCUMENTATION.md#the-ldpl-compiler).
 
 ## Contributing to LDPL
 
 There are many ways to contribute to the LDPL project.
 You can fix bugs, open issues, write examples, develop software in LDPL, and much more.
-Check the [contribution guide](https://www.ldpl-lang.org/contribute.html) for details.
+Check the [contribution guide](CONTRIBUTING.md) for details.
 
 Most contributions are welcome, even simply telling your friends about LDPL is a valuable way to help.
 
-Contributors are expected to follow the [LDPL Code of Conduct](https://www.ldpl-lang.org/conduct.html).
+Contributors are expected to follow the [LDPL Code of Conduct](CODE_OF_CONDUCT.md).
 In short: be nice to everyone.
 
 ## Community
@@ -124,4 +109,4 @@ Remember, there are no dumb questions — just ask!
 The LDPL Compiler is distributed under the Apache 2.0 License.
 All LDPL Dinosaur artwork and logos were created by [Lartu](https://github.com/Lartu) and are released under the Creative Commons Attribution 4.0 International (CC BY 4.0) license.
 
-![Ludiplis](https://github.com/Lartu/ldpl/blob/master/images/ldplsaur.png)
+![Ludiplis](images/ldplsaur.png)

@@ -1,14 +1,12 @@
-!!!Note
-    While this section is up-to-date and complete, it has to be reformated
-    to be easier on the eyes. All UPPERCASE statement names and code should
-    be changed to lowercase.
+Lists keep items in order. Start with `PUSH` to add something, then use
+`list:0` to read the first item.
 
 ## `FIND _ IN _ INTO _`
 
 `FIND` stores the zero-based position of the first matching value, or `-1` if
 the value is absent. The value must have exactly the list's element type.
 
-```coffeescript
+```ldpl
 FIND "cat" IN animals INTO position
 ```
 
@@ -17,7 +15,7 @@ FIND "cat" IN animals INTO position
 `REMOVE` deletes the first matching value. It does nothing when the value is
 not present.
 
-```coffeescript
+```ldpl
 REMOVE "cat" FROM animals
 ```
 
@@ -25,7 +23,7 @@ REMOVE "cat" FROM animals
 
 `SORT` orders a list of numbers or text in ascending order.
 
-```coffeescript
+```ldpl
 SORT animals
 ```
 
@@ -33,7 +31,7 @@ SORT animals
 
 `REVERSE` reverses a list of any element type in place.
 
-```coffeescript
+```ldpl
 REVERSE animals
 ```
 
@@ -43,22 +41,25 @@ The `PUSH - TO` statement is used to add elements to a LIST. When you push an el
 
 **Syntax:**
 
-```coffeescript
-PUSH <NUMBER-VAR or NUMBER> TO <NUMBER-LIST>
-PUSH <TEXT-VAR or TEXT> TO <TEXT-LIST>
+```ldpl
+PUSH <value> TO <list>
+PUSH LIST TO <list of lists>
+PUSH MAP TO <list of maps>
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 DATA:
 	foo IS TEXT LIST
-PROCEDURE:
+PROCEDURE
 	PUSH "First index" TO foo
 	PUSH "Second index" TO foo
 ```
 
 In the above example, `foo` now contains the value `"First index"` at index `0` and the value `"Second index"` at index `1`.
+The value must match the list's item type. Use `PUSH LIST` or `PUSH MAP`
+to add an empty list or map.
 
 ## `CLEAR`
 
@@ -66,7 +67,7 @@ The `CLEAR` statement empties a LIST, thus deleting all its contents. The LIST i
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 CLEAR <LIST>
 ```
 
@@ -76,18 +77,18 @@ The `COPY - TO` statement copies all the elements of a LIST with their respectiv
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 COPY <TEXT-LIST> TO <TEXT-LIST>
 COPY <NUMBER-LIST> TO <NUMBER-LIST>
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 DATA:
 	foo IS TEXT LIST
 	bar IS TEXT LIST
-PROCEDURE:
+PROCEDURE
 	PUSH "Hello there!" TO foo
 	PUSH "How are you?" TO foo
 	COPY foo TO bar
@@ -95,26 +96,26 @@ PROCEDURE:
 	# Will display "Hello there! How are you?"
 ```
 
-## `GET LENGTH OF _ IN _`
+## `IN _ GET LENGTH OF _`
 
 The `GET LENGTH OF - IN` statement stores the amount of elements stored in a LIST \(or, analogously, the length of the LIST\) into a numeric variable.
 
 **Syntax:**
 
-```coffeescript
-GET LENGTH OF <LIST> IN <NUMBER-VAR>
+```ldpl
+IN <NUMBER-VAR> GET LENGTH OF <LIST>
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 DATA:
 	foo IS TEXT LIST
 	count IS NUMBER
-PROCEDURE:
+PROCEDURE
 	PUSH "Hello there!" TO foo
 	PUSH "How are you?" TO foo
-	STORE LENGTH OF foo IN count
+	IN count GET LENGTH OF foo
 	DISPLAY count CRLF
 	# Will display 2
 ```
@@ -126,7 +127,7 @@ The `DELETE LAST ELEMENT OF` deletes the last element pushed to a LIST. If the L
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 DELETE LAST ELEMENT OF <LIST>
 ```
 
@@ -136,16 +137,16 @@ The `REMOVE ELEMENT AT - FROM` statement deletes the element at the specified in
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 REMOVE ELEMENT AT <NUMBER-VAR or NUMBER> FROM <LIST>
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 DATA:
 	foo IS TEXT LIST
-PROCEDURE:
+PROCEDURE
 	PUSH "Hello there!" TO foo
 	PUSH "How are you?" TO foo
 	REMOVE ELEMENT AT 0 FROM foo

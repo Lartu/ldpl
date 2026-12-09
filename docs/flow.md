@@ -1,32 +1,25 @@
 # Control Flow Statements
 
-!!!Note
-    While this section is up-to-date and complete, it has to be reformated
-    to be easier on the eyes. All UPPERCASE statement names and code should
-    be changed to lowercase.
+## `IN _ STORE _`
 
-## `STORE _ IN _`
-
-The `STORE` statement assigns a value to a variable.
+The `STORE` statement gives a number or text variable a new value. For
+example, `IN greeting STORE "Hello there!"` puts that text in `greeting`.
+The older `STORE "Hello there!" IN greeting` also works. To assign the
+result of a calculation, use `SET` as shown in [expressions](expressions.md).
 
 **Syntax:**
 
-	:::coffeescript
-	STORE <NUMBER-VAR or NUMBER or TEXT-VAR or TEXT> IN <NUMBER-VAR or TEXT-VAR>
+```ldpl
+IN <variable> STORE <number or text>
+```
 
 
 **Type Conversion Notes:**
 
 If the value to be stored is NUMBER and it's to be stored in a TEXT variable,
 the value will be converted to text, so `15` will be turned into `"15"`. If the
-value to be stored is a TEXT value two things can happen. If it contains any
-non-numeric characters \(for example letters, or more than one minus sign or
-more than one decimal point, for example `"--1.2"` or `"15a"`\) the conversion
-will fail and 0 will be stored in the NUMBER variable. If the TEXT contains a
-proper number, though, for example `"-416.419"` or `"89"` it will be converted
-to its number equivalent and stored in the variable. If a string literal depicting
-a number is preceded by leading zeros, these will be trimmed \(turning `0005`
-into `5`, `-0002.3` into `-2.3` and `00.23` into `0.23`\).
+destination is a NUMBER, use a numeric value. See [expressions](expressions.md)
+for which types you can combine in a calculation.
 
 ## `IF _ IS _ THEN`
 
@@ -34,7 +27,7 @@ The `IF` statement evaluates if the condition given is positive. If it is, the c
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 IF <CONDITION> THEN
 	#Code goes here (positive branch)
 ELSE
@@ -44,7 +37,7 @@ END IF
 
 or
 
-```coffeescript
+```ldpl
 IF <CONDITION> THEN
 	#Code goes here (positive branch)
 END IF
@@ -102,11 +95,11 @@ Both `AND` and `OR` perform short-circuit evaluation: If the first operand of an
 
 For example:
 
-```coffeescript
+```ldpl
 DATA:
 	names IS TEXT LIST
 	length IS NUMBER
-PROCEDURE:
+PROCEDURE
 	GET LENGTH OF names IN length
 	IF length IS GREATER THAN 0 AND ( names:0 IS EQUAL TO "Alice" OR names:0 IS EQUAL TO "Bob" ) THEN
 		#Code
@@ -121,14 +114,14 @@ The `ELSE IF` statement is equivalent to writing an `IF` statement inside the `E
 
 **Syntax:**
 
-All the different `IF` variants of the [IF statement](./) apply, just with `ELSE` added before them.
+Use the same kind of condition as in `IF`.
 
 **Example:**
 
-```coffeescript
+```ldpl
 DATA:
 	name IS TEXT
-PROCEDURE:
+PROCEDURE
 	STORE "Mike" IN name
 	IF name IS equal to "John" THEN
 		DISPLAY "Hello there, John!" CRLF
@@ -149,13 +142,33 @@ The `WHILE` statement evaluates if the condition given is positive. While it is,
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 WHILE <CONDITION> DO
 	#Code goes here
 REPEAT
 ```
 
-The `<CONDITION>` that you can use are the same as the [IF](if-is-then/) statement ones.
+Use the same kind of condition as in `IF`.
+
+## `FOREVER DO`
+
+Use `FOREVER DO` when the loop should keep going until something inside
+it says to stop. `BREAK` leaves the loop.
+
+```ldpl
+DATA:
+    answer IS TEXT
+
+PROCEDURE
+    FOREVER DO
+        DISPLAY "Type quit to leave: "
+        ACCEPT answer
+        IF answer = "quit" THEN
+            BREAK
+        END IF
+    REPEAT
+    PRINT "See you next time!"
+```
 
 ## `FOR _ FROM _ TO _ STEP _ DO`
 
@@ -167,7 +180,7 @@ to count down.
 Save this example as `count.ldpl`. Compile it with `ldpl count.ldpl`,
 then run `./count-bin`.
 
-```coffeescript
+```ldpl
 DATA:
     count IS NUMBER
 
@@ -189,7 +202,7 @@ You'll see one number per line.
 
 To print `10` too, add `INCLUSIVE` after it.
 
-```coffeescript
+```ldpl
 FOR count FROM 0 TO 10 INCLUSIVE STEP 2 DO
     PRINT count
 REPEAT
@@ -200,16 +213,16 @@ when counting down with `INCLUSIVE`.
 
 ## `FOR EACH _ IN _ DO`
 
-The `FOR EACH` statement repeatedly run the code in its body for every element in a given `LIST` or `MAP`. At the start of each iteration an element of the collection is assigned to a variable matching its type. This even works with multicontainers. For example, you can iterate a `NUMBER MAP LIST` using a `NUMBER MAP` as the iteration variable.  
+`FOR EACH` visits the items of a list in order, starting at index `0`.
+Give it a variable of the list's item type. For example, use a `NUMBER MAP`
+variable to visit the items in a `LIST OF MAP OF NUMBER`.
 
-If the collection is a `LIST`, its elements will be iterated increasingly from index `0`, while in the case of a `MAP` all the elements will be iterated in no particular order.
-
-!!! info
-    Starting from LDPL 5 *Groovy Gualicho*, `FOR EACH` iterates over the may keys, instead of its elements. The iteration variable type must thus be `TEXT`.
+For a map, `FOR EACH` visits the **keys** in no particular order. Use a
+`TEXT` variable for the key and look up the value with `map:key`.
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 FOR EACH <VAR> IN <LIST or MAP> DO
 	#Code goes here
 REPEAT
@@ -217,11 +230,11 @@ REPEAT
 
 **Example:**
 
-```coffeescript
+```ldpl
 DATA:
 	letter IS TEXT
 	letters IS TEXT LIST
-PROCEDURE:
+PROCEDURE
 	PUSH "L" TO letters
 	PUSH "D" TO letters
 	PUSH "P" TO letters
@@ -238,7 +251,7 @@ The `BREAK` statement breaks the execution of the innermost `WHILE`, `FOR` or `F
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 BREAK
 ```
 
@@ -248,7 +261,7 @@ The `CONTINUE` statement jumps to the next iteration of the innermost `WHILE` or
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 CONTINUE
 ```
 
@@ -258,14 +271,14 @@ The `CALL SUB-PROCEDURE` statement executes a SUB-PROCEDURE. Once the SUB-PROCED
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 CALL SUB-PROCEDURE <sub-procedure name>
 CALL SUB-PROCEDURE <sub-procedure name> WITH <argument>, <argument>, ...
 ```
 
 Or
 
-```coffeescript
+```ldpl
 CALL <sub-procedure name>
 CALL <sub-procedure name> WITH <argument>, <argument>, ...
 ```
@@ -280,7 +293,7 @@ The `RETURN` statement exits a non-returning SUB-PROCEDURE. In a SUB-PROCEDURE d
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 RETURN
 RETURN <expression>
 ```
@@ -291,13 +304,13 @@ The `EXIT` statement ends execution of the program.
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 EXIT
 ```
 
 ## `GOTO and LABEL`
 
-> "If you want to go somewhere, goto is the best way to get there."	
+> "If you want to go somewhere, goto is the best way to get there."
 > -- Ken Thompson
 
 The `GOTO` statement performs a **one-way transfer** of control to a line of code marked by a `LABEL` statement. In lame man terms, the execution jumps to the line where the wanted `LABEL` is found and continues from there.
@@ -316,14 +329,14 @@ LABEL <labelName>
 GOTO <labelName>
 ```
 
-!!!hint
-	Label names follow the naming rules stated in the **Identifier Naming Schemes** section of this documentation.
+> [!TIP]
+> Label names follow the naming rules stated in the **Identifier Naming Schemes** section of this documentation.
 
 
 **Example:**
 
-```coffeescript
-PROCEDURE:
+```ldpl
+PROCEDURE
 	GOTO start
 
 	LABEL start
@@ -362,7 +375,7 @@ The `CREATE STATEMENT` statement lets you add custom statements to LDPL that exe
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 CREATE STATEMENT <TEXT> EXECUTING <sub-procedure name>
 ```
 
@@ -376,15 +389,15 @@ Bear in mind that a line in your program could match more than one statement: If
 
 **Example 1:**
 
-```coffeescript
-PROCEDURE:
+```ldpl
+PROCEDURE
 	SUB-PROCEDURE displayNValueTimes
 	PARAMETERS:
 		value is number
 		times is number
 	LOCAL DATA:
 		i is number
-	PROCEDURE:
+	PROCEDURE
 		FOR i FROM 0 TO times STEP 1 DO
 		DISPLAY value " "
 		REPEAT
@@ -398,7 +411,7 @@ PROCEDURE:
 		times is number
 	LOCAL DATA:
 		i is number
-	PROCEDURE:
+	PROCEDURE
 		FOR i FROM 0 to times STEP 1 DO
 		DISPLAY value " "
 		REPEAT
@@ -417,17 +430,17 @@ PROCEDURE:
 
 **Example 2:**
 
-```coffeescript
+```ldpl
 DATA:
 	times is number
-PROCEDURE:
+PROCEDURE
 	SUB-PROCEDURE displayTValueTimes
 	PARAMETERS:
 		value is text
 		times is number
 	LOCAL DATA:
 		i is number
-	PROCEDURE:
+	PROCEDURE
 		FOR i FROM 0 to times STEP 1 DO
 			DISPLAY value " "
 		REPEAT
@@ -441,10 +454,10 @@ PROCEDURE:
 
 ## `CALL EXTERNAL _`
 
-!!!hint
-    This section talks about external sub-procedure calling for **C++ Extensions**. If
-    you have not read the section on C++ Extensions yet, ignore this and then come
-    back later.
+> [!TIP]
+> This section talks about external sub-procedure calling for **C++ Extensions**. If
+> you have not read the section on C++ Extensions yet, ignore this and then come
+> back later.
 
 
 The `CALL EXTERNAL` statement executes a SUB-PROCEDURE defined in an extension to LDPL, typically in C++. It otherwise operates the same as `CALL SUB-PROCEDURE`, except that external SUB-PROCEDURES do not receive parameters.

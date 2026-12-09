@@ -1,47 +1,46 @@
 # Modules
 
-Modules give included LDPL source files an explicit namespace. Import a file
-before the importing program's `DATA` and `PROCEDURE` sections:
+When a program starts to outgrow one file, give the extra file a name with
+`IMPORT`. That name is a *namespace*. It tells LDPL which file you mean when
+two files have a procedure or variable with the same name.
 
-```coffeescript
-IMPORT HTTP FROM "http.ldpl"
-```
+Save this as `greetings.ldpl`:
 
-The equivalent file-first form is:
-
-```coffeescript
-IMPORT "http.ldpl" AS HTTP
-```
-
-The imported file is an ordinary LDPL source file with its own optional
-structures and `DATA` section and its own required `PROCEDURE` section. Its
-module-level executable statements run as initialization code before the
-importing file's procedure statements.
-
-Every module-level declaration is qualified by the import name:
-
-```coffeescript
-CALL HTTP:GET WITH url, response
-DISPLAY HTTP:DEFAULT-TIMEOUT LF
-
+```ldpl
 DATA:
-reply IS HTTP:Response
+    GREETING IS CONSTANT TEXT WITH VALUE "Hello, "
+
+PROCEDURE
+    SUB WELCOME RETURNS TEXT
+        PARAMETERS:
+            name IS TEXT
+        PROCEDURE
+            RETURN GREETING + name + "!"
+    END SUB
 ```
 
-Returning module procedures are expression calls:
+Save this next to it as `hello.ldpl`:
 
-```coffeescript
-SET reply TO HTTP:GET(url)
+```ldpl
+IMPORT GREETINGS FROM "greetings.ldpl"
+
+PROCEDURE
+    PRINT GREETINGS:WELCOME("Ada")
 ```
 
-Inside `http.ldpl`, these names are written without the `HTTP:` prefix. This
-lets the module refer naturally to its own globals, constants, structures, and
-sub-procedures while preventing collisions with the importing program.
+Build with `ldpl hello.ldpl` and run `./hello-bin`. You'll see `Hello, Ada!`.
+Inside `greetings.ldpl`, the procedure can use `GREETING` directly. In the
+main file you would write `GREETINGS:GREETING` to access it.
 
-The `:` remains type-directed. The first colon in `HTTP:response` selects an
-export from a module; later colons select structure fields or collection
-elements, so expressions such as `HTTP:last-response:headers:"content-type"`
-work naturally.
+Put imports before `DATA:` and `PROCEDURE`. LDPL looks for the imported file
+relative to the file that imports it. `IMPORT "greetings.ldpl" AS GREETINGS`
+is the equivalent file-first form. Any top-level instructions in the imported
+file run before the main program's procedure statements.
+
+The same prefix works for types and ordinary calls. If a module named
+`LIBRARY` declares a type `Book`, declare a variable as `book IS LIBRARY:Book`.
+`CALL LIBRARY:OPEN WITH book` would call a regular procedure named `OPEN`
+in that module.
 
 Import names must be unique within a compilation. `INCLUDE` remains available
 for intentional textual inclusion without a namespace.

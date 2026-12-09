@@ -1,7 +1,5 @@
-!!!Note
-    While this section is up-to-date and complete, it has to be reformated
-    to be easier on the eyes. All UPPERCASE statement names and code should
-    be changed to lowercase.
+Text in LDPL uses UTF-8. A character and a byte are different things.
+For example, `"你好"` has two characters and takes six bytes.
 
 ## `IN _ JOIN _`
 
@@ -9,40 +7,40 @@ The `IN JOIN` statement concatenates two or more values and stores them in a TEX
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 IN <TEXT-VAR> JOIN <multiple NUMBER, TEXT, TEXT-VAR, NUMBER-VAR or CRLF>
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 IN myTextVariable JOIN "Hello World!" " " "Welcome to LDPL!" crlf
 ```
 
 will store
 
-```coffeescript
+```ldpl
 "Hello World! Welcome to LDPL!\n"
 ```
 
 in `myTextVariable`.
 
 
-## `REPLACE _ WITH _ FROM _ IN _`
+## `IN _ REPLACE _ FROM _ WITH _`
 
 
 The `REPLACE` statement finds and replaces every occurrence of a value with another within a third value. The result is then stored in a TEXT variable.
 
 **Syntax:**
 
-```coffeescript
-REPLACE <NUMBER, NUMBER-VAR, TEXT-VAR or TEXT> FROM <NUMBER, NUMBER-VAR, TEXT-VAR or TEXT> WITH <NUMBER, NUMBER-VAR, TEXT-VAR or TEXT> IN <TEXT-VAR>
+```ldpl
+IN <destination> REPLACE <old> FROM <original> WITH <new>
 ```
 
 **Example:**
 
-```coffeescript
-REPLACE "COBOL" FROM "COBOL is great!" WITH "LDPL" IN sentiment
+```ldpl
+IN sentiment REPLACE "COBOL" FROM "COBOL is great!" WITH "LDPL"
 DISPLAY sentiment crlf
 ```
 
@@ -52,7 +50,7 @@ Outputs:
 LDPL is great!
 ```
 
-## `SPLIT _ BY _ IN _`
+## `IN _ SPLIT _ BY _`
 
 
 The `SPLIT` statement breaks up a single TEXT variable into multiple parts based on another TEXT variable and puts those parts into sub-indexes of a `TEXT LIST`, starting at the NUMBER `0` and incrementing by whole numbers. This allows you to break up a text sentence into multiple parts by splitting on spaces, for example. Or to split a file into lines by splitting on `"\n"`
@@ -61,17 +59,17 @@ To break TEXT into individual characters, split by the empty string of `""`.
 
 **Syntax:**
 
-```coffeescript
-SPLIT <TEXT-VAR or TEXT> BY <TEXT-VAR or TEXT> IN <TEXT-LIST>
+```ldpl
+IN <TEXT-LIST> SPLIT <TEXT-VAR or TEXT> BY <TEXT-VAR or TEXT>
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 DATA:
 	parts IS TEXT LIST
-PROCEDURE:
-	SPLIT "Hello there!" BY " " IN parts
+PROCEDURE
+	IN parts SPLIT "Hello there!" BY " "
 	display parts:0 crlf parts:1 crlf
 ```
 
@@ -84,11 +82,11 @@ there!
 
 **Split into characters:**
 
-```coffeescript
+```ldpl
 DATA:
 	parts IS TEXT LIST
-PROCEDURE:
-	SPLIT "onomatopoeia" BY "" IN parts
+PROCEDURE
+	IN parts SPLIT "onomatopoeia" BY ""
 	DISPLAY parts:3 " is M " crlf
 ```
 
@@ -98,54 +96,54 @@ will output:
 m is M
 ```
 
-## `GET CHARACTER AT _ FROM _ IN _`
+## `IN _ GET CHARACTER AT _ FROM _`
 
 The `GET CHARACTER AT` statement gets the character at the position indicated by the NUMBER value from the TEXT value and stores it in a TEXT variable.
 
 **Syntax:**
 
-```coffeescript
-GET CHARACTER AT <NUMBER-VAR or NUMBER> FROM <TEXT-VAR or TEXT> IN <TEXT-VAR>
+```ldpl
+IN <TEXT-VAR> GET CHARACTER AT <NUMBER-VAR or NUMBER> FROM <TEXT-VAR or TEXT>
 ```
 
-## `GET LENGTH OF _ IN _`
+## `IN _ GET LENGTH OF _`
 
 The `GET LENGTH OF` statement counts the number of characters in the passed TEXT and stores that number in the NUMBER variable.
 
 **Syntax:**
 
-```coffeescript
-GET LENGTH OF <TEXT-VAR or TEXT> IN <NUMBER-VAR>
+```ldpl
+IN <NUMBER-VAR> GET LENGTH OF <TEXT-VAR or TEXT>
 ```
 
-## `GET BYTE COUNT OF _ IN _`
+## `IN _ GET BYTE COUNT OF _`
 
 The `GET BYTE COUNT OF` statement counts the bytes in the passed TEXT and stores that number in the NUMBER variable.
 
 **Syntax:**
 
-```coffeescript
-GET BYTE COUNT OF <TEXT-VAR or TEXT> IN <NUMBER-VAR>
+```ldpl
+IN <NUMBER-VAR> GET BYTE COUNT OF <TEXT-VAR or TEXT>
 ```
 
-## `GET ASCII CHARACTER _ IN _`
+## `IN _ GET ASCII CHARACTER _`
 
 The `GET ASCII CHARACTER` statement stores the character with the ASCII code passed in NUMBER or NUMBER-VAR in TEXT-VAR.
 
 **Syntax:**
 
-```coffeescript
-GET ASCII CHARACTER <NUMBER or NUMBER-VAR> IN <TEXT-VAR>
+```ldpl
+IN <TEXT-VAR> GET ASCII CHARACTER <NUMBER or NUMBER-VAR>
 ```
 
-## `GET CHARACTER CODE OF _ IN _`
+## `IN _ GET CHARACTER CODE OF _`
 
 The `GET CHARACTER CODE OF` statement stores the ASCII code of the character passed in TEXT or TEXT-VAR in NUMBER-VAR. Will fail if the length of the string passed in TEXT or TEXT-VAR is not 1.
 
 **Syntax:**
 
-```c
-GET CHARACTER CODE OF <TEXT or TEXT-VAR> IN <NUMBER-VAR>
+```ldpl
+IN <NUMBER-VAR> GET CHARACTER CODE OF <TEXT or TEXT-VAR>
 ```
 
 **Error Codes:**
@@ -155,164 +153,169 @@ Multi-byte characters \(like emojis and non-ASCII characters\) cannot be parsed 
 * `ERRORCODE`: 1
 * `ERRORTEXT`: "Multibyte character received \(probably UTF-8\). Can't be parsed into a single number."
 
-!!!warning
-	Always use the `ERRORCODE` variable to check if the operation was successful or not. Do **not** use `ERRORTEXT` for anything else than displaying the error found, as its contents may change in future releases of LDPL.
+> [!WARNING]
+> Always use the `ERRORCODE` variable to check if the operation was successful or not. Do **not** use `ERRORTEXT` for anything else than displaying the error found, as its contents may change in future releases of LDPL.
 
 
-## `STORE QUOTE _ IN _`
+## `IN _ STORE QUOTE`
 
-The `STORE QUOTE IN` statement allows you to store multiple lines in a single TEXT variable. Between the `STORE QUOTE IN` and `END QUOTE` statements whitespace is preserved literally, escape codes like `\t` and `\e` work the same as they do in regular text variables \(and can themselves be escaped using `\\`\), and double quotes \(`"`\) don't need to be escaped. 
+Use `IN destination STORE QUOTE` to put several lines in a single text
+variable. Finish the block with `END QUOTE` on its own line. You can type
+double quotes directly inside the block. The ending line break is dropped.
+Use `IN destination STORE TRIMMED QUOTE` to trim the edges of each line.
 
 **Syntax:**
 
-```python
-STORE QUOTE IN <TEXT-VAR>
+```ldpl
+IN <TEXT-VAR> STORE QUOTE
 	#Text goes here
 END QUOTE
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 DATA:
 template IS TEXT
 
-PROCEDURE:
-STORE QUOTE IN template
+PROCEDURE
+IN template STORE QUOTE
 <html>
 	<head><title>{{title}}</title></head>
 	<body>{{body}}</body>
 </html>
 END QUOTE
 
-# ...code to use the template...
+PRINT template
 ```
 
-## `GET INDEX OF _ FROM _ IN _`
+## `IN _ GET INDEX OF _ FROM _`
 
 
 The `GET INDEX OF - FROM - IN` statement stores in a NUMBER variable the position of the first occurrence of a specified value in a string or TEXT variable. The first position of a string \(the first letter\) is considered to be the position number `0`. The value `-1` is stored if there are no occurrences.
 
 **Syntax:**
 
-```coffeescript
-GET INDEX OF <TEXT or TEXT-VAR> FROM <TEXT or TEXT-VAR> IN <NUMBER-VAR>
+```ldpl
+IN <NUMBER-VAR> GET INDEX OF <TEXT or TEXT-VAR> FROM <TEXT or TEXT-VAR>
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 DATA:
 	position IS NUMBER
-PROCEDURE:
-	GET INDEX OF "is" FROM "LDPL is nice!" IN position
+PROCEDURE
+	IN position GET INDEX OF "is" FROM "LDPL is nice!"
 	DISPLAY position CRLF
 	# Will display 5.
 ```
 
-## `COUNT _ FROM _ IN _`
+## `IN _ COUNT _ FROM _`
 
 The `COUNT - FROM - IN` statement counts all the appearances of a string in another string and stores that value in a NUMBER variable.
 
 **Syntax:**
 
-```coffeescript
-COUNT <TEXT or TEXT-VAR> FROM <TEXT or TEXT-VAR> IN <NUMBER-VAR>
+```ldpl
+IN <NUMBER-VAR> COUNT <TEXT or TEXT-VAR> FROM <TEXT or TEXT-VAR>
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 DATA:
 	count IS NUMBER
-PROCEDURE:
-	COUNT "the" FROM "the cat is called theodore" IN count
+PROCEDURE
+	IN count COUNT "the" FROM "the cat is called theodore"
 	DISPLAY count CRLF
 	# Will display 2, as the can be found two times in that sentence.
 ```
 
-## `SUBSTRING _ FROM _ LENGTH _ IN _`
+## `IN _ SUBSTRING _ FROM _ LENGTH _`
 
 The `SUBSTRING - FROM - LENGTH - IN` statement extracts parts of a string, beginning at the character at the specified position and storing in the destination TEXT variable the specified number of characters.
 
 **Syntax:**
 
-```coffeescript
-SUBSTRING <TEXT or TEXT-VAR> FROM <NUMBER or NUMBER-VAR> LENGTH <NUMBER or NUMBER-VAR> IN <TEXT-VAR>
+```ldpl
+IN <TEXT-VAR> SUBSTRING <TEXT or TEXT-VAR> FROM <NUMBER or NUMBER-VAR> LENGTH <NUMBER or NUMBER-VAR>
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 DATA:
 	foo IS TEXT
-PROCEDURE:
-	SUBSTRING "Hello there!" FROM 1 LENGTH 4 IN foo
+PROCEDURE
+	IN foo SUBSTRING "Hello there!" FROM 1 LENGTH 4
 	# This will extract 4 characters from position 1
 	DISPLAY foo CRLF
 	# Will display "ello"
 ```
 
-## `TRIM _ IN`
+## `IN _ TRIM _`
 
 
 The `TRIM - IN` statement removes whitespace from both sides of a string and stores the resulting string in a TEXT variable.
 
 **Syntax:**
 
-```coffeescript
-TRIM <TEXT or TEXT-VAR> IN <TEXT-VAR>
+```ldpl
+IN <TEXT-VAR> TRIM <TEXT or TEXT-VAR>
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 DATA:
 	foo IS TEXT
-PROCEDURE:
-	TRIM "    hello there!         " IN foo
+PROCEDURE
+	IN foo TRIM "    hello there!         "
 	DISPLAY foo CRLF
 	# Will display "hello there!"
 ```
 
-## `CONVERT _ TO UPPERCASE IN _`
+## `IN _ CONVERT _ TO UPPERCASE`
 
-The `CONVERT - TO UPPERCASE IN` statement converts all the characters in a string to uppercase and stores the resulting string in a TEXT variable.
+`CONVERT` changes ASCII letters to uppercase and stores the result in a
+TEXT variable.
 
 **Syntax:**
 
-```coffeescript
-CONVERT <TEXT or TEXT-VAR> TO UPPERCASE IN <TEXT-VAR>
+```ldpl
+IN <TEXT-VAR> CONVERT <TEXT or TEXT-VAR> TO UPPERCASE
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 DATA:
 	greeting IS TEXT
-PROCEDURE:
-	CONVERT "hello there!" TO UPPERCASE IN greeting
+PROCEDURE
+	IN greeting CONVERT "hello there!" TO UPPERCASE
 	DISPLAY greeting CRLF
 	# Will display "HELLO THERE!"
 ```
 
-## `CONVERT _ TO LOWERCASE IN _`
+## `IN _ CONVERT _ TO LOWERCASE`
 
-The `CONVERT - TO LOWERCASE IN` statement converts all the characters in a string to lowercase and stores the resulting string in a TEXT variable.
+`CONVERT` changes ASCII letters to lowercase and stores the result in a
+TEXT variable.
 
 **Syntax:**
 
-```coffeescript
-CONVERT <TEXT or TEXT-VAR> TO LOWERCASE IN <TEXT-VAR>
+```ldpl
+IN <TEXT-VAR> CONVERT <TEXT or TEXT-VAR> TO LOWERCASE
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 DATA:
 	greeting IS TEXT
-PROCEDURE:
-	CONVERT "HELLO THERE!" TO LOWERCASE IN greeting
+PROCEDURE
+	IN greeting CONVERT "HELLO THERE!" TO LOWERCASE
 	DISPLAY greeting CRLF
 	# Will display "hello there!"
 ```

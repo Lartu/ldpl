@@ -1,33 +1,35 @@
 ## `DISPLAY`
 
-The `DISPLAY` statement outputs the values passed to the output stream. `CRLF` means line break and is a sugar syntax for the `"\n"` escape sequence.
+`DISPLAY` writes values to the screen. Add `LF` to move to a new line.
+`CRLF` writes a carriage return followed by a line feed.
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 DISPLAY <multiple NUMBER, TEXT, TEXT-VAR, NUMBER-VAR or CRLF>
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 DISPLAY "Hello, " nameVariable "! This is a number -> " 89.1 " :)" CRLF
 ```
 
 ## `PRINT`
 
 The `PRINT` statement outputs the values passed to the output stream and then prints a line break. It's
-equivalent to using `DISPLAY` with a `CRLF` at the end.
+equivalent to using `DISPLAY` with a line feed at the end. When printing
+expressions, separate the values with commas.
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 PRINT <multiple NUMBER, TEXT, TEXT-VAR, NUMBER-VAR or CRLF>
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 PRINT "Hello, " nameVariable "! This is a number -> " 89.1 " :)"
 ```
 
@@ -37,7 +39,7 @@ The `ACCEPT` command is used to gather input from the user. If a TEXT variable i
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 ACCEPT <TEXT-VAR or NUMBER-VAR>
 ```
 
@@ -47,25 +49,19 @@ The `EXECUTE` statement executes the specified system command.
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 EXECUTE <TEXT or TEXT-VAR>
 ```
 
 **Example 1:**
 
-```coffeescript
-# Prepare the command to execute
-IN myTextVar JOIN "echo " myVariable " >> myFile"
-# Execute it
-EXECUTE myTextVar
+```ldpl
+IN working-directory EXECUTE AND STORE OUTPUT OF "pwd"
 ```
 
-**Example 2:**
-
-```coffeescript
-# Execute "dir" to list the files in the current directory under Windows
-EXECUTE "dir"
-```
+Use a declared `TEXT` variable to capture the output. Plain `EXECUTE` runs
+the command and discards its standard output. Pass only commands you trust.
+The system shell interprets the text.
 
 ## `EXECUTE _ AND STORE OUTPUT IN _`
 
@@ -73,8 +69,8 @@ The `EXECUTE - AND STORE OUTPUT IN` executes the specified command and stores an
 
 **Syntax:**
 
-```coffeescript
-EXECUTE <TEXT or TEXT-VAR> AND STORE OUTPUT IN <TEXT-VAR>
+```ldpl
+IN <TEXT-VAR> EXECUTE AND STORE OUTPUT OF <TEXT or TEXT-VAR>
 ```
 
 ## `EXECUTE _ AND STORE EXIT CODE IN _`
@@ -83,8 +79,8 @@ The `EXECUTE - AND STORE EXIT CODE IN` executes the specified command and stores
 
 **Syntax:**
 
-```coffeescript
-EXECUTE <TEXT or TEXT-VAR> AND STORE EXIT CODE IN <NUM-VAR>
+```ldpl
+IN <NUMBER-VAR> EXECUTE AND STORE EXIT CODE OF <TEXT or TEXT-VAR>
 ```
 
 ## `ACCEPT _ UNTIL EOF`
@@ -93,7 +89,7 @@ The `ACCEPT UNTIL EOF` statement accepts input from standard input until an EOF 
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 ACCEPT <TEXT-VAR> UNTIL EOF
 ```
 
@@ -104,14 +100,14 @@ The `LOAD FILE` statement loads the contents of a file into a text variable.
 
 **Syntax:**
 
-```coffeescript
-LOAD FILE <TEXT or TEXT-VAR> IN <TEXT-VAR>
+```ldpl
+IN <TEXT-VAR> LOAD FILE <TEXT or TEXT-VAR>
 ```
 
 **Example:**
 
-```coffeescript
-LOAD FILE "myFolder/myTextFile.txt" IN myVariable
+```ldpl
+IN myVariable LOAD FILE "myFolder/myTextFile.txt"
 ```
 
 **Error Codes:**
@@ -121,8 +117,8 @@ If the LOAD operation should fail, the following values will be returned into th
 * `ERRORCODE`: 1
 * `ERRORTEXT`: "The file '&lt;filename&gt;' couldn't be opened."
 
-!!!warning
-	Always use the `ERRORCODE` variable to check if the operation was successful or not. Do **not** use `ERRORTEXT` for anything else than displaying the error found, as its contents may change in future releases of LDPL.
+> [!WARNING]
+> Always use the `ERRORCODE` variable to check if the operation was successful or not. Do **not** use `ERRORTEXT` for anything else than displaying the error found, as its contents may change in future releases of LDPL.
 
 ## `WRITE _ TO FILE _`
 
@@ -130,13 +126,13 @@ The `WRITE x TO FILE y` statement writes the value of `x` to the file called `y`
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 WRITE <NUMBER or NUMBER-VAR or TEXT or TEXT-VAR> TO FILE <TEXT or TEXT-VAR>
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 WRITE "Hello there!" TO FILE "hello.txt"
 ```
 
@@ -155,13 +151,13 @@ The `APPEND x TO FILE y` statement appends the value of `x` to the file called `
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 APPEND <NUMBER or NUMBER-VAR or TEXT or TEXT-VAR> TO FILE <TEXT or TEXT-VAR>
 ```
 
 **Example:**
 
-```coffeescript
+```ldpl
 APPEND "\nHow are you?" TO FILE "hello.txt"
 ```
 

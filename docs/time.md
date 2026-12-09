@@ -1,10 +1,11 @@
 ## `WAIT _ MILLISECONDS` / `WAIT _` /  `SLEEP _`
 
-The `WAIT` (or `SLEEP`) statement pauses the execution of a program for the given number of milliseconds.
+`WAIT` pauses the current thread. A thousand milliseconds is one second,
+so `WAIT 1000 MILLISECONDS` gives your program a moment to catch its breath.
 
 **Syntax:**
 
-```coffeescript
+```ldpl
 WAIT <NUMBER or NUMBER-VAR> MILLISECONDS
 # or
 WAIT <NUMBER or NUMBER-VAR>
@@ -12,67 +13,68 @@ WAIT <NUMBER or NUMBER-VAR>
 SLEEP <NUMBER or NUMBER-VAR>
 ```
 
-## `get year in _`
+## `IN _ GET YEAR`
 
-The `get year in _` stores the current year number in the passed number variable.
+`GET YEAR` stores the year according to the system's local clock.
+The month, day, hour, minutes, and seconds also use local time.
 
 **Syntax:**
 
-```coffeescript
-get year in <number-var>
+```ldpl
+IN <number-var> GET YEAR
 ```
 
-## `get month in _`
+## `IN _ GET MONTH`
 
 The `get month in _` stores the current month number (1 - 12) in the passed number variable.
 
 **Syntax:**
 
-```coffeescript
-get month in <number-var>
+```ldpl
+IN <number-var> GET MONTH
 ```
 
-## `get day in _`
+## `IN _ GET DAY`
 
 The `get day in _` stores the current day of the month (1 - 31) in the passed number variable.
 
 **Syntax:**
 
-```coffeescript
-get day in <number-var>
+```ldpl
+IN <number-var> GET DAY
 ```
 
-## `get hour in _`
+## `IN _ GET HOUR`
 
 The `get hour in _` stores the current hour in the passed number variable.
 
 **Syntax:**
 
-```coffeescript
-get hour in <number-var>
+```ldpl
+IN <number-var> GET HOUR
 ```
 
-## `get minutes in _`
+## `IN _ GET MINUTES`
 
 The `get minutes in _` stores the current minutes in the passed number variable.
 
 **Syntax:**
 
-```coffeescript
-get minutes in <number-var>
+```ldpl
+IN <number-var> GET MINUTES
 ```
 
-## `get seconds in _`
+## `IN _ GET SECONDS`
 
 The `get seconds in _` stores the current seconds in the passed number variable.
 
 **Syntax:**
 
-```coffeescript
-get seconds in <number-var>
+```ldpl
+IN <number-var> GET SECONDS
 ```
 
-## `get epoch in _`
+## `IN _ GET EPOCH`
 
 The `get epoch in _` stores the current Unix time (the number of seconds that
 have elapsed since the Unix epoch, that is the time 00:00:00 UTC on 1 January
@@ -80,16 +82,16 @@ have elapsed since the Unix epoch, that is the time 00:00:00 UTC on 1 January
 
 **Syntax:**
 
-```coffeescript
-get epoch in <number-var>
+```ldpl
+IN <number-var> GET EPOCH
 ```
 
-## `get elapsed milliseconds in _`
+## `IN _ GET ELAPSED MILLISECONDS`
 
 The `get elapsed milliseconds in _` stores the number of elapsed milliseconds since the program start in the passed number variable.
 
 **Syntax:**
 
-```coffeescript
-get elapsed milliseconds in <number-var>
+```ldpl
+IN <number-var> GET ELAPSED MILLISECONDS
 ```

@@ -16,15 +16,19 @@ numbers, though\).
 character `)` as these characters are used in mathematical expressions.
 * Variables and sub-procedures cannot be called `CRLF`, as it is internally
 turned into `"\r\n"`.
-* Variables and sub-procedures cannot be called `LF`, as it is internally
-turned into `"\r\n"`.
+* Variables and sub-procedures cannot be called `LF` or `CR`. LDPL turns
+  them into `"\n"` and `"\r"` respectively.
 * Variables and sub-procedures cannot be called `+` nor `-` nor `*` nor `/` as
 these characters are used in mathematical expressions.
 
+A hyphen inside a name is fine. In an expression, write `price - discount`
+for subtraction and `price-discount` for a single name. When choosing names
+for use in expressions, letters, numbers, underscores, and hyphens work well.
 
-!!!warning
-    External Identifiers follow different naming rules. Please check the
-    **External Identifier Naming Scheme** section for more information.
+
+> [!WARNING]
+> External Identifiers follow different naming rules. Please check the
+> **External Identifier Naming Scheme** section for more information.
 
 ## Label Naming Schemes
 
@@ -35,10 +39,10 @@ the section above.
 
 ## External Identifier Naming Schemes
 
-!!!hint
-    This section talks about identifier naming schemes for **C++ Extensions**. If
-    you have not read the section on C++ Extensions yet, ignore this and then come
-    back later.
+> [!TIP]
+> This section talks about identifier naming schemes for **C++ Extensions**. If
+> you have not read the section on C++ Extensions yet, ignore this and then come
+> back later.
 
 All C++ variables and functions accessible to LDPL programs may contain only
 `A-Z`, `0-9`, and the `_` character in their names. All other characters used
@@ -56,11 +60,11 @@ For example:
 | NAME | NAME |
 | version\_number | VERSION\_NUMBER |
 
-!!!warning
-    Note that this conversion scheme may cause collisions.
-    All of the following LDPL variables will be converted to `ONE_TWO:` 
+> [!WARNING]
+> Note that this conversion scheme may cause collisions.
+> All of the following LDPL variables will be converted to `ONE_TWO:`
 
-    * `One-Two` 
-    * `one.two` 
-    * `one/two` 
+    * `One-Two`
+    * `one.two`
+    * `one/two`
     * `OnE-TWO`
