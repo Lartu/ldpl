@@ -95,6 +95,13 @@ reject_command_line "like -f=-O2." -f=
 "$compiler" --help > "$temporary_directory/help.out"
 grep -F 'Options:' "$temporary_directory/help.out" > /dev/null
 
+mkdir 'a.b'
+printf '%s\n' 'PROCEDURE' 'PRINT "Hello, Ludiplis!"' > "a.b/today's greeting.v2.ldpl"
+"$compiler" "./a.b/today's greeting.v2.ldpl"
+test "$("./a.b/today's greeting.v2-bin")" = 'Hello, Ludiplis!'
+"$compiler" "./a.b/today's greeting.v2.ldpl" "-o=./a.b/another greeting"
+test "$("./a.b/another greeting")" = 'Hello, Ludiplis!'
+
 newline_binary="$temporary_directory/newline"
 printf '%s\n' 'PROCEDURE' 'DISPLAY "one" CRLF "two" LF' |
     "$compiler" -c -o="$newline_binary"

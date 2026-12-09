@@ -44,6 +44,41 @@ static vector<string> read_source_lines(istream &source)
     return lines;
 }
 
+static string default_executable_path(const string &source)
+{
+    if (source.empty())
+        return "ldpl-output-bin";
+
+    const string path = expandHomeDirectory(source);
+#ifdef _WIN32
+    const size_t separator = path.find_last_of("/\\");
+#else
+    const size_t separator = path.find_last_of('/');
+#endif
+    const size_t name_start = separator == string::npos ? 0 : separator + 1;
+    const size_t extension = path.find_last_of('.');
+    if (extension != string::npos && extension > name_start)
+        return path.substr(0, extension) + "-bin";
+    return path + "-bin";
+}
+
+static string quote_output_path(const string &path)
+{
+#ifdef _WIN32
+    return "\"" + path + "\"";
+#else
+    string quoted = "'";
+    for (char character : path)
+    {
+        if (character == '\'')
+            quoted += "'\\''";
+        else
+            quoted += character;
+    }
+    return quoted + "'";
+#endif
+}
+
 void load_and_compile(string &filename, compiler_state &state)
 {
     // -- Loads a file and sends it to compilation --
@@ -630,24 +665,12 @@ int main(int argc, const char *argv[])
         myfile << line << endl;
     myfile.close();
 
-    // Generate output filename if not set by -o=
     if (final_filename.empty())
-    {
-        for (unsigned int i = 0; i < output_filename.size(); ++i)
-        {
-            if (output_filename[i] != '.')
-                final_filename += output_filename[i];
-            else
-                break;
-        }
-        if (final_filename.size() == 0)
-            final_filename = "ldpl-output";
-        final_filename += "-bin";
-    }
+        final_filename = default_executable_path(output_filename);
 
     // Generate the C++ compilation command
     string compile_line =
-        "c++ ldpl-temp.cpp -std=c++11 -w -O3 -o " + final_filename;
+        "c++ ldpl-temp.cpp -std=c++11 -w -O3 -o " + quote_output_path(final_filename);
 #ifdef STATIC_BUILDS
     if (!no_static)
         compile_line += " -static-libgcc -static-libstdc++ ";

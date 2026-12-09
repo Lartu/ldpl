@@ -78,6 +78,8 @@ that line first and compare it with the example.
 LDPL turns source code into C++ and calls a compiler named `c++` to build a
 native executable. You need that C++11-capable compiler on your `PATH` whenever
 you build an LDPL program. A regular build needs only `ldpl hello.ldpl`.
+The executable is saved beside the source file by default. For instance,
+`ldpl ./examples/hello.today.ldpl` produces `./examples/hello.today-bin`.
 
 - `-o=hello` names the executable `hello`.
 - `-r` prints the generated C++ without building an executable.
