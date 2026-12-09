@@ -105,7 +105,7 @@ LDPL provides several statements for controlling program execution.
 ### Loops
 
 - **While loop:** `WHILE <condition> DO` … `REPEAT` executes the body while the condition remains true. Use `FOREVER DO` … `REPEAT` for an infinite loop.
-- **For loop:** `FOR <numberVar> FROM <start> TO <end> DO` … `REPEAT` iterates the number variable from the start value to the end value, incrementing by 1 each time. Append `STEP <step>` to specify a custom increment (positive or negative). Add the word `INCLUSIVE` after `TO <end>` if the loop should include the end value. The start, end and step expressions are evaluated once at loop start.
+- **For loop.** `FOR <numberVar> FROM <start> TO <end> DO` … `REPEAT` counts from the start and stops before the end. Use `STEP <step>` before `DO` to choose how much to add each time. Add `INCLUSIVE` after the end value to allow the loop to reach it. When counting down with `INCLUSIVE`, give an explicit negative step.
 - **For‑each loop:** `FOR EACH <itemVar> IN <collection> DO` … `REPEAT` iterates over every element in a list or every key in a map. When iterating over a map, the iteration variable must be of type `text` and will receive each key.
 - **BREAK:** exits the nearest enclosing `WHILE`, `FOR` or `FOR EACH` loop. Using `BREAK` outside a loop is a compile‑time error.
 - **CONTINUE:** skips the remainder of the current iteration and proceeds to the next iteration of the nearest loop. Using `CONTINUE` outside a loop is a compile‑time error.

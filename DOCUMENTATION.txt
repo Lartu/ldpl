@@ -1694,35 +1694,43 @@ The '<CONDITION>' that you can use are the same as the IF statement ones.
 |                        'FOR _ FROM _ TO _ STEP _ DO'                         |
 +------------------------------------------------------------------------------+
 
-The 'FOR' statement repeatedly run the code in its body a number of times, given
-a 'counter' variable, the 'start' of the range, its 'end' and a 'step'.
+Use 'FOR' when you want to do something once for each number in a range. The
+loop starts at 'FROM' and stops before the number after 'TO'. Use 'STEP 2' to
+count by twos or a negative step, like 'STEP -1', to count down.
 
-When the loop starts, 'start' is assigned to 'counter' and starts an iteration,
-evaluating a condition. The condition is 'counter < end' if 'step >= 0' and
-'counter > end' if 'step < 0'. If the condition passes, the code in the body of
-the 'FOR' is executed, otherwise the loop will end. After the code is ran the
-'counter' is incremeted by 'step' and a new iteration is started (checking the
-condition and so on).
-
-Syntax:
-
-+-- CODE: LDPL -----------------------------------------------------------------------------------------+
-| FOR <NUMBER-VAR> FROM <NUMBER-VAR or NUMBER> TO <NUMBER-VAR or NUMBER> STEP <NUMBER-VAR or NUMBER> DO |
-| 	#Code goes here                                                                                      |
-| REPEAT                                                                                                |
-+-------------------------------------------------------------------------------------------------------+
-
-Example:
+Save this example as 'count.ldpl'. Compile it with 'ldpl count.ldpl', then run
+'./count-bin'.
 
 +-- CODE: LDPL ----------------------------------------------------------------+
 | DATA:                                                                        |
-| 	i IS NUMBER                                                                 |
-| PROCEDURE:                                                                   |
-| 	FOR i FROM 0 TO 10 STEP 2 DO                                                |
-| 		DISPLAY i " "                                                              |
-| 	REPEAT                                                                      |
-| 	# Will display "0 2 4 6 8 10"                                               |
+|     count IS NUMBER                                                          |
+|                                                                              |
+| PROCEDURE                                                                    |
+|     FOR count FROM 0 TO 10 STEP 2 DO                                         |
+|         PRINT count                                                          |
+|     REPEAT                                                                   |
 +------------------------------------------------------------------------------+
+
+You'll see one number per line.
+
++-- CODE: TEXT ----------------------------------------------------------------+
+| 0                                                                            |
+| 2                                                                            |
+| 4                                                                            |
+| 6                                                                            |
+| 8                                                                            |
++------------------------------------------------------------------------------+
+
+To print '10' too, add 'INCLUSIVE' after it.
+
++-- CODE: LDPL ----------------------------------------------------------------+
+| FOR count FROM 0 TO 10 INCLUSIVE STEP 2 DO                                   |
+|     PRINT count                                                              |
+| REPEAT                                                                       |
++------------------------------------------------------------------------------+
+
+You can leave out 'STEP' to count by ones. Use an explicit negative step when
+counting down with 'INCLUSIVE'.
 
 +------------------------------------------------------------------------------+
 |                             'FOR EACH _ IN _ DO'                             |
