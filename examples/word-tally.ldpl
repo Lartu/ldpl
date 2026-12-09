@@ -1,0 +1,30 @@
+# Count the words that come in through standard input.
+-- DATA --
+paragraph IS TEXT
+words IS LIST OF TEXT
+word IS TEXT
+tally IS MAP OF NUMBER
+keys IS LIST OF TEXT
+
+-- PROCEDURE --
+ACCEPT paragraph UNTIL EOF
+
+# Give words on different lines the same treatment as words on one line.
+IN paragraph REPLACE CR FROM paragraph WITH " "
+IN paragraph REPLACE LF FROM paragraph WITH " "
+IN paragraph REPLACE "\t" FROM paragraph WITH " "
+IN words SPLIT paragraph BY " "
+
+FOR EACH word IN words DO
+    IF word <> "" THEN
+        IN word CONVERT word TO LOWERCASE
+        # A new key starts at zero, so the first increment makes it one.
+        INCREMENT tally:word
+    END IF
+REPEAT
+
+IN keys GET KEYS OF tally
+SORT keys
+FOR EACH word IN keys DO
+    PRINT word " " tally:word
+REPEAT

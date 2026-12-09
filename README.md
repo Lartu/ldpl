@@ -46,7 +46,7 @@ LDPL is a full-fledged language that has been battle-tested in production system
 > - [x] Retire the old ReadTheDocs, MkDocs, and Snapcraft setup.
 > - [x] Keep the handbook and homepage source together in this repository.
 > - [x] Point the README and homepage source to the handbook.
-> - [ ] Add more little programs to try after the greeting above.
+> - [x] Add a little program to try after the greeting above.
 
 ## LDPL Philosophy
 
@@ -82,6 +82,8 @@ The complete LDPL documentation is included as a single [Markdown edition](DOCUM
 If this is your first time, try [your first program](DOCUMENTATION.md#your-first-program).
 When you're ready for two files, the [modules chapter](DOCUMENTATION.md#modules)
 has a greeting you can split into a little library and a program that uses it.
+For a small program that does something with your own files, try the
+[word tally](examples/README.md#word-tally).
 
 ## How to use this compiler
 
