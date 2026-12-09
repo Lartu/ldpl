@@ -213,6 +213,20 @@ reject_old_spelling 'GET YEAR IN year' 'Write: IN YEAR GET YEAR'
 reject_old_spelling 'STORE TRIMMED QUOTE IN message' 'Write: IN MESSAGE STORE TRIMMED QUOTE'
 reject_old_spelling 'EXECUTE "pwd" AND STORE OUTPUT IN text' 'Write: IN TEXT EXECUTE AND STORE OUTPUT OF "pwd"'
 
+text_binary="$temporary_directory/text-cleanup"
+"$compiler" "$test_directory/text-cleanup.ldpl" -o="$text_binary"
+actual_output=$("$text_binary")
+expected_output='[Café 你好 Z]
+[]
+[]
+CAFé 你好 Z
+cafÉ 你好 z'
+if [ "$actual_output" != "$expected_output" ]; then
+    echo "Unexpected TRIM or CONVERT output:" >&2
+    printf '%s\n' "$actual_output" >&2
+    exit 1
+fi
+
 destination_binary="$temporary_directory/destination-first"
 "$compiler" "$test_directory/destination-first.ldpl" -o="$destination_binary"
 actual_output=$("$destination_binary")

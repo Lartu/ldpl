@@ -1312,7 +1312,7 @@ graphemedText VAR_ERRORTEXT = (string) "";
 
 
 // Forward declarations
-graphemedText trimCopy(graphemedText _line);
+graphemedText trimCopy(graphemedText text);
 
 #ifndef LDPLMAP
 #define LDPLMAP
@@ -1856,67 +1856,38 @@ ldpl_number utf8Count(graphemedText haystack, graphemedText needle)
     return count;
 }
 
-// Converts string to uppercase
+// Change ASCII letters without changing the bytes of other characters.
 graphemedText toUpperCopy(graphemedText str)
 {
     string out = str.str_rep();
-    std::transform(out.begin(), out.end(), out.begin(), ::toupper);
+    for (char &letter : out)
+    {
+        if (letter >= 'a' && letter <= 'z')
+            letter -= 'a' - 'A';
+    }
     return out;
 }
 
-// Converts string to lowercase
 graphemedText toLowerCopy(graphemedText str)
 {
     string out = str.str_rep();
-    std::transform(out.begin(), out.end(), out.begin(), ::tolower);
+    for (char &letter : out)
+    {
+        if (letter >= 'A' && letter <= 'Z')
+            letter += 'a' - 'A';
+    }
     return out;
 }
 
-// Removes all trailing and ending whitespace from a string
-graphemedText trimCopy(graphemedText _line)
+graphemedText trimCopy(graphemedText text)
 {
-    string line = _line.str_rep();
-    // If the string is empty
-    if (line.size() == 0)
-        return line;
-
-    // If the string has only one character
-    if (line.size() == 1 && !isspace(line[0]))
-        return line;
-
-    // Left trim
-    int first = 0;
-    for (unsigned int i = 0; i < line.size(); ++i)
-    {
-        if (!isspace(line[i]))
-        {
-            first = i;
-            break;
-        }
-    }
-
-    // Right trim
-    int last = 0;
-    for (unsigned int i = line.size() - 1; i >= 0; --i)
-    {
-        if (!isspace(line[i]))
-        {
-            last = i + 1;
-            break;
-        }
-        //--i will break with unsigned int when reaching 0, so we check
-        // if i == 0 and, if it is and it's not a space, we break
-        if (i == 0)
-        {
-            last = 0;
-            break;
-        }
-    }
-
-    // Trim the string
-    line = line.substr(first, last - first);
-
-    return line;
+    const string line = text.str_rep();
+    const char *whitespace = " \t\n\r\f\v";
+    const size_t first = line.find_first_not_of(whitespace);
+    if (first == string::npos)
+        return "";
+    const size_t last = line.find_last_not_of(whitespace);
+    return line.substr(first, last - first + 1);
 }
 
 void utf8_split_list(ldpl_list<graphemedText> &result, graphemedText haystack, graphemedText needle)

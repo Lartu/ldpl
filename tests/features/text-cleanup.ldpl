@@ -1,0 +1,14 @@
+DATA:
+    result IS TEXT
+
+PROCEDURE
+    IN result TRIM "\t Café 你好 Z \r\n"
+    PRINT "[" result "]"
+    IN result TRIM " \r\t\n\v\f"
+    PRINT "[" result "]"
+    IN result TRIM ""
+    PRINT "[" result "]"
+    IN result CONVERT "Café 你好 z" TO UPPERCASE
+    PRINT result
+    IN result CONVERT "CAFÉ 你好 Z" TO LOWERCASE
+    PRINT result

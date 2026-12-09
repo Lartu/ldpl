@@ -2387,7 +2387,8 @@ PROCEDURE
 ## `IN _ TRIM _`
 
 
-`TRIM` removes whitespace from both ends of a piece of text.
+`TRIM` removes ASCII whitespace, such as spaces, tabs, and line breaks,
+from both ends of a piece of text. It keeps the whitespace between words.
 
 **Syntax:**
 
@@ -2409,7 +2410,7 @@ PROCEDURE
 ## `IN _ CONVERT _ TO UPPERCASE`
 
 `CONVERT` changes ASCII letters to uppercase and stores the result in a
-TEXT variable.
+TEXT variable. Letters such as `é` stay as you wrote them.
 
 **Syntax:**
 
@@ -2431,7 +2432,7 @@ PROCEDURE
 ## `IN _ CONVERT _ TO LOWERCASE`
 
 `CONVERT` changes ASCII letters to lowercase and stores the result in a
-TEXT variable.
+TEXT variable. Letters such as `É` stay as you wrote them.
 
 **Syntax:**
 
