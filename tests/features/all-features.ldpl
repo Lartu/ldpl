@@ -43,6 +43,19 @@ ON ERROR
     DISPLAY "reraised " errortext LF
 END TRY
 
+TRY
+    RAISE ERROR "first"
+ON ERROR
+    PRINT "recovering " errortext
+    TRY
+        IN contents LOAD FILE "this-file-must-not-exist.invalid"
+        PRINT "unreachable nested read"
+    ON ERROR
+        PRINT "caught nested read " errorcode
+    END TRY
+    PRINT "finished recovery " errorcode
+END TRY
+
 PUSH 3 TO numbers
 PUSH 1 TO numbers
 PUSH 2 TO numbers

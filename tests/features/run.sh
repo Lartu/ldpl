@@ -27,6 +27,9 @@ module 7 7
 caught 1
 cleared 0
 reraised nested
+recovering first
+caught nested read 1
+finished recovery 0
 found 1
 3 2 1 
 apple zebra

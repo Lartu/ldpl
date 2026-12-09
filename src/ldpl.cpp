@@ -450,8 +450,7 @@ void compile(vector<string> &lines, compiler_state &state)
             (tokens.size() == 1 && tokens[0] == "TRY") ||
             (tokens.size() == 2 && tokens[0] == "ON" && tokens[1] == "ERROR") ||
             (tokens.size() == 2 && tokens[0] == "END" && tokens[1] == "TRY");
-        if (!state.open_quote && state.try_body_depth > 0 && state.error_handler_depth == 0 &&
-            !error_boundary)
+        if (!state.open_quote && state.checking_runtime_errors() && !error_boundary)
             state.add_code("if (VAR_ERRORCODE != 0) throw ldpl_error_signal();",
                            state.where);
     }

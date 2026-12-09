@@ -85,14 +85,20 @@ struct compiler_state {
   bool closing_loop() { return !block_stack.empty() && block_stack.top() == 2; }
   int try_body_depth = 0;
   int error_handler_depth = 0;
+  stack<bool> in_try_body;
+  bool checking_runtime_errors() const {
+    return !in_try_body.empty() && in_try_body.top();
+  }
   void open_try() {
     ++try_body_depth;
+    in_try_body.push(true);
     block_stack.push(4);
   }
   bool closing_try() { return !block_stack.empty() && block_stack.top() == 4; }
   void open_error_handler() {
     --try_body_depth;
     ++error_handler_depth;
+    in_try_body.top() = false;
     block_stack.top() = 5;
   }
   bool closing_error_handler() {
@@ -100,6 +106,7 @@ struct compiler_state {
   }
   void close_error_handler() {
     --error_handler_depth;
+    in_try_body.pop();
     block_stack.pop();
   }
   // We keep track of declared variables used in range-based loops
