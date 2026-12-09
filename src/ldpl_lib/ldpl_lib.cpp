@@ -813,87 +813,61 @@ bool operator!=(const graphemedText &ch1, const graphemedText &ch2);
 graphemedText to_ldpl_string(ldpl_number x);
 #endif
 
+static size_t utf8_character_width(const string &text, size_t offset)
+{
+    const unsigned char first = text[offset];
+    size_t width = 1;
+    if (first >= 0xC2 && first <= 0xDF)
+        width = 2;
+    else if (first >= 0xE0 && first <= 0xEF)
+        width = 3;
+    else if (first >= 0xF0 && first <= 0xF4)
+        width = 4;
+
+    if (width == 1 || width > text.size() - offset)
+        return 1;
+
+    for (size_t i = 1; i < width; ++i)
+    {
+        const unsigned char next = text[offset + i];
+        if (next < 0x80 || next > 0xBF)
+            return 1;
+    }
+
+    // Exclude overlong encodings, UTF-16 surrogates, and values past U+10FFFF.
+    const unsigned char second = text[offset + 1];
+    if ((first == 0xE0 && second < 0xA0) || (first == 0xED && second > 0x9F) ||
+        (first == 0xF0 && second < 0x90) || (first == 0xF4 && second > 0x8F))
+        return 1;
+
+    return width;
+}
+
 void graphemedText::regenerateGraphemeIndex()
 {
-    if (graphemeIndexDirty)
+    if (!graphemeIndexDirty)
+        return;
+
+    graphemeIndexMap.clear();
+    size_t offset = 0;
+    bool previous_byte_invalid = false;
+    while (offset < stringRep.size())
     {
-        graphemeIndexDirty = false;
-
-        graphemeIndexMap.clear();
-        size_t i = 0;
-        size_t currentGraphemeSize = 0;
-
-        while (i < stringRep.length())
+        const size_t width = utf8_character_width(stringRep, offset);
+        bool combining = false;
+        if (width == 2)
         {
-            unsigned char c = stringRep[i];
-            size_t charLen = 0;
-
-            if (c < 0x80)
-            { // 1-byte character
-                charLen = 1;
-            }
-            else if ((c & 0xE0) == 0xC0)
-            { // 2-byte character
-                charLen = 2;
-            }
-            else if ((c & 0xF0) == 0xE0)
-            { // 3-byte character
-                charLen = 3;
-            }
-            else if ((c & 0xF8) == 0xF0)
-            { // 4-byte character
-                charLen = 4;
-            }
-
-            currentGraphemeSize += charLen;
-
-            // Check for combining characters (this is a simplified check)
-            bool isCombiningCharacter = false;
-            if (charLen > 1)
-            {
-                int cp = 0;
-                if (charLen == 2)
-                {
-                    cp = ((c & 0x1F) << 6) | (stringRep[i + 1] & 0x3F);
-                }
-                else if (charLen == 3)
-                {
-                    cp = ((c & 0x0F) << 12) | ((stringRep[i + 1] & 0x3F) << 6) | (stringRep[i + 2] & 0x3F);
-                }
-                else if (charLen == 4)
-                {
-                    cp = ((c & 0x07) << 18) | ((stringRep[i + 1] & 0x3F) << 12) | ((stringRep[i + 2] & 0x3F) << 6) | (stringRep[i + 3] & 0x3F);
-                }
-                if (cp >= 0x0300 && cp <= 0x036F)
-                {
-                    isCombiningCharacter = true;
-                }
-            }
-
-            if (!isCombiningCharacter)
-            {
-                if (currentGraphemeSize > 0)
-                {
-                    graphemeIndexMap.push_back(i);
-                }
-                currentGraphemeSize = 0;
-            }
-            else
-            {
-                currentGraphemeSize += charLen;
-            }
-
-            i += charLen;
+            const int codepoint = ((stringRep[offset] & 0x1F) << 6) |
+                                  (stringRep[offset + 1] & 0x3F);
+            combining = codepoint >= 0x0300 && codepoint <= 0x036F;
         }
-
-        if (currentGraphemeSize > 0)
-        {
-            graphemeIndexMap.push_back(i);
-        }
-
-        // '\0'
-        graphemeIndexMap.push_back(stringRep.length());
+        if (graphemeIndexMap.empty() || !combining || previous_byte_invalid)
+            graphemeIndexMap.push_back(offset);
+        previous_byte_invalid = width == 1 && static_cast<unsigned char>(stringRep[offset]) >= 0x80;
+        offset += width;
     }
+    graphemeIndexMap.push_back(stringRep.size());
+    graphemeIndexDirty = false;
 }
 
 // Fills buffer with utf8-encoded c++ string

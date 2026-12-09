@@ -202,6 +202,19 @@ if [ "$actual_output" != "$expected_output" ]; then
     exit 1
 fi
 
+text_index_binary="$temporary_directory/text-index"
+"$compiler" "$test_directory/text-index.ldpl" -o="$text_index_binary"
+check_text_index() {
+    printf '%b' "$1" | "$text_index_binary" > "$temporary_directory/text-index.actual"
+    printf '%b' "$2" > "$temporary_directory/text-index.expected"
+    cmp "$temporary_directory/text-index.expected" "$temporary_directory/text-index.actual"
+}
+
+check_text_index 'e\0314\0201你🦕' '3\ne\0314\0201\n你\n🦕\n'
+check_text_index '\0314\0201a' '2\n\0314\0201\na\n'
+check_text_index 'a\0377你\0360\0237' '5\na\n\0377\n你\n\0360\n\0237\n'
+check_text_index '\0377\0314\0201' '2\n\0377\n\0314\0201\n'
+
 reject_old_spelling() {
     statement=$1
     replacement=$2

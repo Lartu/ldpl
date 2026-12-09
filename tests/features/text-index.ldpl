@@ -1,0 +1,15 @@
+-- DATA --
+text IS TEXT
+length IS NUMBER
+position IS NUMBER
+character IS TEXT
+
+-- PROCEDURE --
+ACCEPT text UNTIL EOF
+IN length GET LENGTH OF text
+PRINT length
+WHILE position IS LESS THAN length DO
+    IN character SUBSTRING text FROM position LENGTH 1
+    PRINT character
+    INCREMENT position
+REPEAT

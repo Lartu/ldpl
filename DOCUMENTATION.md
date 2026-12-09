@@ -2121,7 +2121,9 @@ How are you?
 # Text operations
 
 Text in LDPL uses UTF-8. A character and a byte are different things.
-For example, `"你好"` has two characters and takes six bytes.
+For example, `"你好"` has two characters and takes six bytes. If you
+read a file with invalid UTF-8, LDPL keeps the original bytes and counts
+each invalid byte as one character.
 
 ## `IN _ JOIN _`
 
