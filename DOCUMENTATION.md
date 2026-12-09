@@ -2038,7 +2038,9 @@ ACCEPT <TEXT-VAR> UNTIL EOF
 ## `IN _ LOAD FILE _`
 
 
-The `LOAD FILE` statement loads the contents of a file into a text variable.
+`LOAD FILE` reads a file into a text variable. An empty file is fine. You
+get empty text and `ERRORCODE` is `0`. If the file can't be read, the
+variable also becomes empty, and `ERRORCODE` tells you what happened.
 
 **Syntax:**
 

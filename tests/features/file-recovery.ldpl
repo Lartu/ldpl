@@ -40,3 +40,20 @@ PROCEDURE
     PRINT "append " errorcode errortext
     IN contents LOAD FILE output-path
     PRINT contents
+
+    TRY
+        IN contents LOAD FILE missing-path
+        PRINT "unexpected load"
+    ON ERROR
+        PRINT "caught load " errorcode " [" contents "]"
+    END TRY
+
+    WRITE "" TO FILE output-path
+    IN contents STORE "previous contents"
+    IN errorcode STORE 99
+    TRY
+        IN contents LOAD FILE output-path
+        PRINT "empty file " errorcode " [" contents "]"
+    ON ERROR
+        PRINT "unexpected error reading an empty file"
+    END TRY

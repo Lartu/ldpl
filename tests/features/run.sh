@@ -125,7 +125,9 @@ expected_output='caught write 1
 caught append 1
 write 0
 append 0
-hello, Ludiplis!'
+hello, Ludiplis!
+caught load 1 []
+empty file 0 []'
 if [ "$actual_output" != "$expected_output" ]; then
     echo "Unexpected file recovery output:" >&2
     printf '%s\n' "$actual_output" >&2

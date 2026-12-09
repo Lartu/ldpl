@@ -1017,6 +1017,12 @@ bool graphemedText::loadFile(const string &fileName)
         close(fd);
         return false;
     }
+    if (S_ISREG(buf.st_mode) && buf.st_size == 0)
+    {
+        close(fd);
+        createFromString("");
+        return true;
+    }
     size_t flen = buf.st_size;
     void *fmmap = mmap(NULL, flen, PROT_READ, MAP_SHARED, fd, 0);
     if (fmmap == MAP_FAILED)
@@ -1744,36 +1750,15 @@ std::istream &getlineSafe(std::istream &is, std::string &t)
 
 void load_file(graphemedText filename, graphemedText &destination)
 {
-    // Default to fail values.
-    int fd = -1;
-    void *fmap = MAP_FAILED;
-    size_t flen = 0;
-    struct stat buf;
-
-    destination = "";
-    VAR_ERRORTEXT = "The file '" + filename + "' couldn't be opened.";
-    VAR_ERRORCODE = 1;
-
-    string fileName = filename.str_rep();
-    fd = open(expandHomeDirectory(fileName).c_str(), O_RDONLY);
-    if (fd == -1)
-        goto bail;
-    if (fstat(fd, &buf) == -1)
-        goto bail;
-    flen = buf.st_size;
-    fmap = mmap(NULL, flen, PROT_READ, MAP_SHARED, fd, 0);
-    if (fmap == MAP_FAILED)
-        goto bail;
-    destination = graphemedText((const char *)fmap, flen);
+    if (!destination.loadFile(expandHomeDirectory(filename.str_rep())))
+    {
+        destination = "";
+        VAR_ERRORTEXT = "The file '" + filename + "' couldn't be opened.";
+        VAR_ERRORCODE = 1;
+        return;
+    }
     VAR_ERRORTEXT = "";
     VAR_ERRORCODE = 0;
-
-bail:
-    // If we mapped it, we unmap it.
-    if (fmap != MAP_FAILED)
-        munmap(fmap, flen);
-    if (fd != -1)
-        close(fd);
 }
 
 // Used by append_ and write_.
