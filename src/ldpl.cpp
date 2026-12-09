@@ -15,8 +15,6 @@
 // +------------------+
 #include "ldpl.h"
 
-#include <memory>
-
 #include "aux/aux_c_format.cpp"     // Contains auxiliary functions that turn LDPL identifiers / expressions into C / C++ identifiers / expressions
 #include "aux/aux_expression.cpp"   // Typed, composable LDPL expressions
 #include "aux/aux_code.cpp"         // Contains auxiliary functions that add C++ code to the generated C++ file
@@ -32,23 +30,6 @@
 // +----------------------------+
 // | --- Main Aux Functions --- |
 // +----------------------------+
-
-string exec(const char *cmd)
-{
-    // -- Executes a command passed as a string --
-    array<char, 128> buffer;
-    string result;
-    unique_ptr<FILE, decltype(&pclose)> pipe(popen(cmd, "r"), pclose);
-    if (!pipe)
-    {
-        throw runtime_error("popen() failed!");
-    }
-    while (fgets(buffer.data(), buffer.size(), pipe.get()) != nullptr)
-    {
-        result += buffer.data();
-    }
-    return result;
-}
 
 void load_and_compile(string &filename, compiler_state &state)
 {

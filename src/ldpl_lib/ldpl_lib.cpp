@@ -18,6 +18,7 @@
 
 #include <array>
 #include <cstdio>
+#include <cstdlib>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -1285,9 +1286,6 @@ graphemedText VAR_ERRORTEXT = (string) "";
 // =====================================================================================================================
 
 
-// Forward declarations
-graphemedText trimCopy(graphemedText text);
-
 #ifndef LDPLMAP
 #define LDPLMAP
 template <typename T>
@@ -1696,28 +1694,17 @@ ldpl_number get_random()
     return r;
 }
 
-string expandHomeDirectory(string filename)
+string expandHomeDirectory(const string &filename)
 {
-#if defined(_WIN32)
-    return filename;
-#else
-    string homeDir = exec("echo $HOME").str_rep();
-    homeDir = trimCopy(homeDir).str_rep();
-    string newPath = "";
-    for (size_t i = 0; i < filename.length(); ++i)
+#ifndef _WIN32
+    if (filename == "~" || filename.compare(0, 2, "~/") == 0)
     {
-        if (filename[i] == '~')
-        {
-            newPath += homeDir;
-        }
-        else
-        {
-            newPath += filename[i];
-        }
+        const char *home = std::getenv("HOME");
+        if (home && *home)
+            return home + filename.substr(1);
     }
-    // cout << "newPath:" << newPath << endl;
-    return newPath;
 #endif
+    return filename;
 }
 
 // getLineSafe by https://gist.github.com/josephwb/df09e3a71679461fc104

@@ -169,6 +169,27 @@ $expected_output" ]; then
     fi
 fi
 
+test_home="$temporary_directory/home with spaces "
+mkdir "$test_home"
+cat > "$test_home/file~paths.ldpl" <<'LDPL'
+-- DATA --
+contents IS TEXT
+
+-- PROCEDURE --
+WRITE "Hello" TO FILE "~/notes~today.txt"
+APPEND ", Ludiplis!" TO FILE "~/notes~today.txt"
+IN contents LOAD FILE "~/notes~today.txt"
+PRINT contents
+WRITE "Spare copy" TO FILE "backup~notes.txt"
+LDPL
+
+paths_binary="$temporary_directory/file-paths"
+HOME="$test_home" "$compiler" '~/file~paths.ldpl' -o="$paths_binary"
+actual_output=$(HOME="$test_home" "$paths_binary")
+test "$actual_output" = 'Hello, Ludiplis!'
+test "$(cat "$test_home/notes~today.txt")" = 'Hello, Ludiplis!'
+test "$(cat 'backup~notes.txt')" = 'Spare copy'
+
 replace_binary="$temporary_directory/replace-text"
 "$compiler" "$test_directory/replace-text.ldpl" -o="$replace_binary"
 actual_output=$("$replace_binary")

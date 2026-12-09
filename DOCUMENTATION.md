@@ -2044,6 +2044,10 @@ ACCEPT <TEXT-VAR> UNTIL EOF
 get empty text and `ERRORCODE` is `0`. If the file can't be read, the
 variable also becomes empty, and `ERRORCODE` tells you what happened.
 
+On Unix-like systems, you can start a path with `~/` to look in your home
+directory. A tilde elsewhere in a path is part of the name. These rules
+also apply to `WRITE` and `APPEND`.
+
 **Syntax:**
 
 ```ldpl

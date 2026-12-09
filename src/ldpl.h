@@ -2,7 +2,7 @@
 #define LDPL_H
 /* --- STD Includes --- */
 #include <algorithm>
-#include <array>
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <locale>
@@ -45,8 +45,7 @@ vector<string> extension_flags; // Flags to pass to the C++ Compiler
 /* --- Function Declarations --- */
 void displayVersionInfo();
 void displayHelpInfo();
-string exec(const char *cmd);
-string expandHomeDirectory(string &filename);
+string expandHomeDirectory(const string &filename);
 void bullet_msg(const string &msg);
 void warning(const string &msg);
 void error(const string &msg);

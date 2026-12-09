@@ -79,21 +79,13 @@ string &escape_c_backslashes(string &str) {
   return str;
 }
 
-string expandHomeDirectory(string &filename) {
-  // -- Expands a home directory (normaly when the character ~ is used) --
-#if defined(_WIN32)
-  return filename;
-#else
-  string homeDir = exec("echo $HOME");
-  trim(homeDir);
-  string newPath = "";
-  for (size_t i = 0; i < filename.length(); ++i) {
-    if (filename[i] == '~') {
-      newPath += homeDir;
-    } else {
-      newPath += filename[i];
-    }
+string expandHomeDirectory(const string &filename) {
+#ifndef _WIN32
+  if (filename == "~" || filename.compare(0, 2, "~/") == 0) {
+    const char *home = std::getenv("HOME");
+    if (home && *home)
+      return home + filename.substr(1);
   }
-  return newPath;
 #endif
+  return filename;
 }
