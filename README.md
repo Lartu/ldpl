@@ -40,13 +40,7 @@ LDPL is a full-fledged language that has been battle-tested in production system
 > LDPL 5.2, *Happy Harpymimus*, is the version we're working on here.
 > If you're following the handbook in this repository, build from this checkout so the examples and compiler match.
 >
-> **A bit of tidying up**
->
-> - [x] Keep the whole handbook in one Markdown file.
-> - [x] Retire the old ReadTheDocs, MkDocs, and Snapcraft setup.
-> - [x] Keep the handbook and homepage source together in this repository.
-> - [x] Point the README and homepage source to the handbook.
-> - [x] Add a little program to try after the greeting above.
+> The tidying-up list is done! The [handbook](DOCUMENTATION.md), [homepage source](website/index.html), and [little programs to try](examples/README.md) all live here now.
 
 ## LDPL Philosophy
 
