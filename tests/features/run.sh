@@ -214,6 +214,36 @@ test "$actual_output" = 'Hello, Ludiplis!'
 test "$(cat "$test_home/notes~today.txt")" = 'Hello, Ludiplis!'
 test "$(cat 'backup~notes.txt')" = 'Spare copy'
 
+module_dir="$temporary_directory/module paths"
+mkdir "$module_dir"
+printf '%s\n' 'PROCEDURE' 'PRINT "absolute module"' > "$module_dir/absolute.ldpl"
+printf '%s\n' 'PROCEDURE' 'PRINT "home module"' > "$test_home/home.ldpl"
+printf '%s\n' 'PROCEDURE' 'PRINT "included file"' > "$module_dir/included.ldpl"
+printf '%s\n' 'void LDPL_PATH_TEST() { cout << "C++ extension" << endl; }' > "$module_dir/helper.cpp"
+cat > "$module_dir/main.ldpl" <<LDPL
+IMPORT ABSOLUTE FROM "$module_dir/absolute.ldpl"
+IMPORT "~/home.ldpl" AS LOCAL-HOME
+INCLUDE "$module_dir/included.ldpl"
+EXTENSION "$module_dir/helper.cpp"
+PROCEDURE
+CALL EXTERNAL ldpl_path_test
+PRINT "main file"
+LDPL
+
+modules_binary="$temporary_directory/module-paths"
+HOME="$test_home" "$compiler" "$module_dir/main.ldpl" -o="$modules_binary"
+actual_output=$("$modules_binary")
+expected_output='absolute module
+home module
+included file
+C++ extension
+main file'
+if [ "$actual_output" != "$expected_output" ]; then
+    echo "Unexpected module path test output:" >&2
+    printf '%s\n' "$actual_output" >&2
+    exit 1
+fi
+
 replace_binary="$temporary_directory/replace-text"
 "$compiler" "$test_directory/replace-text.ldpl" -o="$replace_binary"
 actual_output=$("$replace_binary")

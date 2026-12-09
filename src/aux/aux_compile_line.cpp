@@ -221,6 +221,24 @@ static void suggest_destination_first(const vector<string> &tokens,
                 where);
 }
 
+static string source_relative_path(const string &literal, const string &source_file)
+{
+    const string path = expandHomeDirectory(literal.substr(1, literal.size() - 2));
+    if (path.empty() || path[0] == '/')
+        return path;
+
+#ifdef _WIN32
+    if (path[0] == '\\' || (path.size() > 1 && path[1] == ':'))
+        return path;
+    const size_t separator = source_file.find_last_of("/\\");
+#else
+    const size_t separator = source_file.find_last_of('/');
+#endif
+    if (separator == string::npos)
+        return path;
+    return source_file.substr(0, separator + 1) + path;
+}
+
 // Compiles line per line
 void compile_line(vector<string> &tokens, compiler_state &state)
 {
@@ -233,20 +251,12 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                     state.where);
         const bool name_first = tokens[1][0] != '"';
         const string module = name_first ? tokens[1] : tokens[3];
-        string file_to_compile = name_first ? tokens[3] : tokens[1];
-        file_to_compile = file_to_compile.substr(1, file_to_compile.size() - 2);
+        string file_to_compile = source_relative_path(name_first ? tokens[3] : tokens[1],
+                                                      state.where.current_file);
         if (state.imported_modules.count(module) > 0)
             badcode("Duplicate import for module \"" + module + "\"", state.where);
 
-        string separators = "/";
-#if defined(_WIN32)
-        separators += "\\";
-#endif
-        size_t last_sep = state.where.current_file.find_last_of(separators);
         code_location old_location = state.where;
-        if (last_sep != string::npos)
-            file_to_compile = state.where.current_file.substr(0, last_sep) + "/" +
-                              file_to_compile;
         const string old_module = state.current_module;
         state.imported_modules[module] = true;
         state.current_module = module;
@@ -267,16 +277,8 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                 state.where);
         else
         {
-            string file_to_compile = tokens[1].substr(1, tokens[1].size() - 2);
-            string separators = "/";
-#if defined(_WIN32)
-            separators += "\\";
-#endif
-            size_t last_sep = state.where.current_file.find_last_of(separators);
+            string file_to_compile = source_relative_path(tokens[1], state.where.current_file);
             code_location old_location = state.where;
-            if (last_sep != string::npos)
-                file_to_compile = state.where.current_file.substr(0, last_sep) + "/" +
-                                  file_to_compile;
             load_and_compile(file_to_compile, state);
             state.section_state = 0;
             state.where = old_location;
@@ -294,16 +296,7 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                 state.where);
         else
         {
-            string file_to_add = tokens[1].substr(1, tokens[1].size() - 2);
-            string separators = "/";
-#if defined(_WIN32)
-            separators += "\\";
-#endif
-            size_t last_sep = state.where.current_file.find_last_of(separators);
-            if (last_sep != string::npos)
-                file_to_add =
-                    state.where.current_file.substr(0, last_sep) + "/" + file_to_add;
-            extensions.push_back(file_to_add);
+            extensions.push_back(source_relative_path(tokens[1], state.where.current_file));
         }
         return;
     }

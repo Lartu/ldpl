@@ -1918,9 +1918,11 @@ Inside `greetings.ldpl`, the procedure can use `GREETING` directly. In the
 main file you would write `GREETINGS:GREETING` to access it.
 
 Put imports before `DATA:` and `PROCEDURE`. LDPL looks for the imported file
-relative to the file that imports it. `IMPORT "greetings.ldpl" AS GREETINGS`
-is the equivalent file-first form. Any top-level instructions in the imported
-file run before the main program's procedure statements.
+relative to the file that imports it. You can also give an absolute path or,
+on Unix-like systems, start it with `~/` to look in your home directory.
+`IMPORT "greetings.ldpl" AS GREETINGS` is the equivalent file-first form.
+Any top-level instructions in the imported file run before the main program's
+procedure statements.
 
 The same prefix works for types and ordinary calls. If a module named
 `LIBRARY` declares a type `Book`, declare a variable as `book IS LIBRARY:Book`.
