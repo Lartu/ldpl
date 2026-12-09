@@ -60,6 +60,31 @@ reject_case invalid-module-constant.ldpl 'Cannot modify CONSTANT "UTIL:LIMIT"'
 reject_case invalid-sort.ldpl "SORT supports only LIST OF NUMBER and LIST OF TEXT"
 reject_case invalid-try.ldpl "a TRY block was not terminated"
 
+reject_command_line() {
+    expected_message=$1
+    shift
+    output="$temporary_directory/options.out"
+    diagnostic="$temporary_directory/options.err"
+    if "$compiler" "$@" > "$output" 2> "$diagnostic"; then
+        echo "Expected the compiler to reject these arguments: $*" >&2
+        exit 1
+    fi
+    if [ -s "$output" ] || ! grep -F "$expected_message" "$diagnostic" > /dev/null; then
+        echo "Missing command-line error: $expected_message" >&2
+        cat "$output" "$diagnostic" >&2
+        exit 1
+    fi
+}
+
+reject_command_line "Run 'ldpl --help' to see the available options." --hlep
+reject_command_line "Try 'ldpl hello.ldpl'"
+reject_command_line "like -o=hello." -o
+reject_command_line "like -o=hello." -o= "$test_directory/all-features.ldpl"
+reject_command_line "like -i=helper.ldpl." -i=
+reject_command_line "like -f=-O2." -f=
+"$compiler" --help > "$temporary_directory/help.out"
+grep -F 'Options:' "$temporary_directory/help.out" > /dev/null
+
 newline_binary="$temporary_directory/newline"
 printf '%s\n' 'PROCEDURE' 'DISPLAY "one" CRLF "two" LF' |
     "$compiler" -c -o="$newline_binary"

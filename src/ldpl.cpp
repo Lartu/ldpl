@@ -511,6 +511,18 @@ int main(int argc, const char *argv[])
                 no_static = true;
             }
 #endif
+            else if (arg == "-o" || arg == "-o=")
+            {
+                error("Give -o an output name, like -o=hello.");
+            }
+            else if (arg == "-i" || arg == "-i=")
+            {
+                error("Give -i a file name, like -i=helper.ldpl.");
+            }
+            else if (arg == "-f" || arg == "-f=")
+            {
+                error("Give -f a C++ compiler option, like -f=-O2.");
+            }
             else if (arg.substr(0, 3) == "-o=")
             {
                 final_filename = arg.substr(3);
@@ -545,12 +557,13 @@ int main(int argc, const char *argv[])
             }
             else
             {
-                cout << "Unknown option: " << arg << endl;
-                cout << "Try 'ldpl -h' for more information." << endl;
-                return 0;
+                error("Unknown option '" + arg + "'. Run 'ldpl --help' to see the available options.");
             }
         }
     }
+
+    if (files_to_compile.empty())
+        error("Which file should I compile? Try 'ldpl hello.ldpl', or run 'ldpl --help'.");
 
     // Add default initialization code to the generated source
     state.add_code("int main(int argc, char *argv[]){");
@@ -566,10 +579,6 @@ int main(int argc, const char *argv[])
     state.add_code("for(int i = 1; i < argc; ++i)");
     state.add_code(fix_identifier("ARGV", true) +
                    ".inner_collection.push_back(argv[i]);");
-
-    // Fail if no filename was passed
-    if (files_to_compile.size() == 0)
-        error("no source file specified.");
 
     // For each filename passed, compile each file into one big code
     for (string &filename : files_to_compile)
