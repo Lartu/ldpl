@@ -59,7 +59,20 @@ SUB example RETURNS TEXT
     PRINT total
     IN total STORE "no number here"
     PRINT total
+    IN total STORE "12.3.4"
+    PRINT total
+    IN total STORE "5-2"
+    PRINT total
 
+    IN message STORE "9"
+    WHILE total < 9 DO
+        IN message JOIN message message
+        INCREMENT total
+    REPEAT
+    IN total STORE message
+    PRINT total
+
+    IN message STORE "-15.5"
     PUSH -15.5 TO numbers
     IF message IN numbers THEN
         PRINT "number found"

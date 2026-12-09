@@ -375,6 +375,9 @@ SUB example RETURNS TEXT
 clock works
 -15.5
 0
+0
+0
+0
 number found'
 if [ "$actual_output" != "$expected_output" ]; then
     echo "Unexpected destination-first output:" >&2

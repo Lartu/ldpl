@@ -1378,7 +1378,9 @@ IN <variable> STORE <number or text>
 If the value to be stored is NUMBER and it's to be stored in a TEXT variable,
 the value will be converted to text, so `15` will be turned into `"15"`.
 `STORE` can also read a number from text. For example, `IN price STORE "15"`
-stores the number `15` if `price` is a NUMBER. See [expressions](#expressions-and-returning-sub-procedures)
+stores the number `15` if `price` is a NUMBER. The whole text should be a
+number, with an optional minus sign and decimal point. If LDPL can't read
+it as a number, `STORE` gives you `0`. See [expressions](#expressions-and-returning-sub-procedures)
 for which types you can combine in a calculation.
 
 ## `IF _ IS _ THEN`

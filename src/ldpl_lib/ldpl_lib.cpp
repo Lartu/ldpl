@@ -1437,76 +1437,37 @@ ldpl_number to_number(graphemedText textNumber)
 {
     return ldpl_number(textNumber);
 }
-LdplNumber::LdplNumber(string v)
+LdplNumber::LdplNumber(string text) : LdplNumber()
 {
-    // Copied from to_number
+    if (text.find_first_not_of("0123456789.-") != string::npos)
+        return;
+
     try
     {
-        // This is used to disallow the use of hexadecimal and binary literals.
-        for (char i : v)
-            if ((i < '0' || i > '9') && i != '-' && i != '.')
-            {
-                this->isInteger = true;
-                this->integerValue = 0;
-                return;
-            }
-        this->isInteger = false;
-        this->floatingValue = stod(v);
-        return;
+        size_t end = 0;
+        const double number = stod(text, &end);
+        if (end == text.size())
+        {
+            isInteger = false;
+            floatingValue = number;
+        }
     }
-    catch (const invalid_argument &ia)
+    catch (const invalid_argument &)
     {
-        this->isInteger = true;
-        this->integerValue = 0;
+        // Leave the value at zero when there is no number to read.
+    }
+    catch (const out_of_range &)
+    {
+        // Leave the value at zero when the number does not fit.
     }
 }
-LdplNumber::LdplNumber(graphemedText v)
+
+LdplNumber::LdplNumber(graphemedText text) : LdplNumber(text.str_rep())
 {
-    string a = v.str_rep();
-    // Copied from to_number
-    try
-    {
-        // This is used to disallow the use of hexadecimal and binary literals.
-        for (char i : a)
-            if ((i < '0' || i > '9') && i != '-' && i != '.')
-            {
-                this->isInteger = true;
-                this->integerValue = 0;
-                return;
-            }
-        this->isInteger = false;
-        this->floatingValue = stod(a);
-        return;
-    }
-    catch (const invalid_argument &ia)
-    {
-        this->isInteger = true;
-        this->integerValue = 0;
-    }
 }
-LdplNumber::LdplNumber(const char *v)
+
+LdplNumber::LdplNumber(const char *text) : LdplNumber(string(text))
 {
-    string a = v;
-    // Copied from to_number
-    try
-    {
-        // This is used to disallow the use of hexadecimal and binary literals.
-        for (char i : a)
-            if ((i < '0' || i > '9') && i != '-' && i != '.')
-            {
-                this->isInteger = true;
-                this->integerValue = 0;
-                return;
-            }
-        this->isInteger = false;
-        this->floatingValue = stod(a);
-        return;
-    }
-    catch (const invalid_argument &ia)
-    {
-        this->isInteger = true;
-        this->integerValue = 0;
-    }
 }
 
 void accept_input(ldpl_text &destination)
