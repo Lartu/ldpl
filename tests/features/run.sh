@@ -215,6 +215,21 @@ check_text_index '\0314\0201a' '2\n\0314\0201\na\n'
 check_text_index 'a\0377你\0360\0237' '5\na\n\0377\n你\n\0360\n\0237\n'
 check_text_index '\0377\0314\0201' '2\n\0377\n\0314\0201\n'
 
+character_binary="$temporary_directory/character-at"
+"$compiler" "$test_directory/character-at.ldpl" -o="$character_binary"
+actual_output=$("$character_binary")
+expected_output='好 0
+past end [] 1
+negative [] 1
+large [] 1
+empty [] 1
+first 你 0'
+if [ "$actual_output" != "$expected_output" ]; then
+    echo "Unexpected GET CHARACTER AT output:" >&2
+    printf '%s\n' "$actual_output" >&2
+    exit 1
+fi
+
 reject_old_spelling() {
     statement=$1
     replacement=$2

@@ -1,0 +1,29 @@
+-- DATA --
+character IS TEXT
+position IS NUMBER
+
+-- PROCEDURE --
+IN errorcode STORE 99
+IN errortext STORE "previous error"
+IN character GET CHARACTER AT 1.5 FROM "你好"
+PRINT character " " errorcode errortext
+
+TRY
+    IN character GET CHARACTER AT 2 FROM "你好"
+    PRINT "unexpected character"
+ON ERROR
+    PRINT "past end [" character "] " errorcode
+END TRY
+
+IN character GET CHARACTER AT -0.5 FROM "abc"
+PRINT "negative [" character "] " errorcode
+
+SET position TO 1000000000 * 1000000000 * 1000000000
+IN character GET CHARACTER AT position FROM "abc"
+PRINT "large [" character "] " errorcode
+
+IN character GET CHARACTER AT 0 FROM ""
+PRINT "empty [" character "] " errorcode
+
+IN character GET CHARACTER AT 0 FROM "你好"
+PRINT "first " character " " errorcode errortext

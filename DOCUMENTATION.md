@@ -2227,7 +2227,13 @@ m is M
 
 ## `IN _ GET CHARACTER AT _ FROM _`
 
-The `GET CHARACTER AT` statement gets the character at the position indicated by the NUMBER value from the TEXT value and stores it in a TEXT variable.
+`GET CHARACTER AT` copies one character into a text variable. Positions
+start at `0`. A positive position with a decimal part is rounded down.
+
+If the position is negative or there is no character there, the result
+is empty text and `ERRORCODE` is `1`. You can catch this with
+[`TRY`](#safe-error-handling). A successful lookup clears `ERRORCODE`
+and `ERRORTEXT`.
 
 **Syntax:**
 

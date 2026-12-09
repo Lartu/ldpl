@@ -1576,17 +1576,21 @@ void join(const graphemedText &a, const graphemedText &b, graphemedText &c)
     c = a + b;
 }
 
-graphemedText charat(graphemedText &s, ldpl_number pos)
+graphemedText charat(graphemedText text, ldpl_number position)
 {
-    size_t _pos = pos.to_size_t();
-    return s[_pos];
-}
+    const size_t length = text.size();
+    const size_t index = bounded_text_index(position, length);
+    if ((!position.IsInteger() && !std::isfinite(position.internalFloatingValue())) ||
+        position < 0 || index == length)
+    {
+        VAR_ERRORCODE = 1;
+        VAR_ERRORTEXT = "There is no character at that position.";
+        return "";
+    }
 
-graphemedText charat(char *s, ldpl_number pos)
-{
-    graphemedText newString = (string)s;
-    size_t _pos = pos.to_size_t();
-    return newString[_pos];
+    VAR_ERRORCODE = 0;
+    VAR_ERRORTEXT = "";
+    return text[index];
 }
 
 // Convert ldpl_number to LDPL string, killing trailing 0's
@@ -1905,7 +1909,7 @@ void utf8_split_list(ldpl_list<graphemedText> &result, graphemedText haystack, g
     {
         // Split into individual characters
         for (int i = 0; i < lenHaystack; i++)
-            result.inner_collection.push_back(charat(haystack, i));
+            result.inner_collection.push_back(haystack[i]);
     }
 }
 
