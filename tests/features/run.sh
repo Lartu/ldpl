@@ -67,4 +67,48 @@ printf '%s\n' 'PROCEDURE' 'DISPLAY "one" CRLF "two" LF' |
 printf 'one\r\ntwo\n' > "$temporary_directory/newline.expected"
 cmp "$temporary_directory/newline.expected" "$temporary_directory/newline.actual"
 
+reject_old_spelling() {
+    statement=$1
+    replacement=$2
+    diagnostic="$temporary_directory/destination-first.err"
+    if printf '%s\n' 'PROCEDURE' "$statement" |
+        "$compiler" -c -r > /dev/null 2> "$diagnostic"; then
+        echo "Expected the compiler to reject: $statement" >&2
+        exit 1
+    fi
+    if ! grep -F "$replacement" "$diagnostic" > /dev/null; then
+        echo "Expected this suggestion: $replacement" >&2
+        cat "$diagnostic" >&2
+        exit 1
+    fi
+}
+
+reject_old_spelling 'ADD 1 AND 2 IN total' 'Write: IN TOTAL ADD 1 AND 2'
+reject_old_spelling 'STORE "plain text" IN greeting' 'Write: IN GREETING STORE "plain text"'
+reject_old_spelling 'COPY guests TO backup' 'Write: IN BACKUP COPY GUESTS'
+reject_old_spelling 'FIND "cat" IN animals INTO pos' 'Write: IN POS FIND "cat" IN ANIMALS'
+reject_old_spelling 'JOIN first AND last IN name' 'Write: IN NAME JOIN FIRST LAST'
+reject_old_spelling 'IN name JOIN first AND last' 'Write: IN NAME JOIN FIRST LAST'
+reject_old_spelling 'GET YEAR IN year' 'Write: IN YEAR GET YEAR'
+reject_old_spelling 'STORE TRIMMED QUOTE IN message' 'Write: IN MESSAGE STORE TRIMMED QUOTE'
+reject_old_spelling 'EXECUTE "pwd" AND STORE OUTPUT IN text' 'Write: IN TEXT EXECUTE AND STORE OUTPUT OF "pwd"'
+
+destination_binary="$temporary_directory/destination-first"
+"$compiler" "$test_directory/destination-first.ldpl" -o="$destination_binary"
+actual_output=$("$destination_binary")
+expected_output='8 5
+3 15 5 1
+hello, Ada!
+1
+2 6
+SUB example RETURNS TEXT
+SUB example RETURNS TEXT
+0 OK
+clock works'
+if [ "$actual_output" != "$expected_output" ]; then
+    echo "Unexpected destination-first output:" >&2
+    printf '%s\n' "$actual_output" >&2
+    exit 1
+fi
+
 echo "Constants, error handling, modules, and collection tests passed."

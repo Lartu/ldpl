@@ -26,7 +26,7 @@ CALL UTIL:INITIALIZE WITH module-entry
 DISPLAY module-entry:label " " module-entry:score " " UTIL:LIMIT LF
 
 TRY
-    LOAD FILE "this-file-must-not-exist.invalid" IN contents
+    IN contents LOAD FILE "this-file-must-not-exist.invalid"
     DISPLAY "unreachable" LF
 ON ERROR
     DISPLAY "caught " errorcode LF
@@ -48,7 +48,7 @@ PUSH 1 TO numbers
 PUSH 2 TO numbers
 PUSH 2 TO numbers
 SORT numbers
-FIND 2 IN numbers INTO position
+IN position FIND 2 IN numbers
 DISPLAY "found " position LF
 REMOVE 2 FROM numbers
 REVERSE numbers
@@ -62,14 +62,14 @@ PUSH "apple" TO words
 SORT words
 DISPLAY words:0 " " words:1 LF
 
-STORE "first" IN first:name
-STORE 1 IN first:rank
-COPY first TO second
+IN first:name STORE "first"
+IN first:rank STORE 1
+IN second COPY first
 PUSH first TO items
-FIND second IN items INTO position
+IN position FIND second IN items
 DISPLAY "item " position LF
 REMOVE second FROM items
-GET LENGTH OF items IN position
+IN position GET LENGTH OF items
 DISPLAY "remaining " position LF
 
 SUB-PROCEDURE SHOW-CONSTANT

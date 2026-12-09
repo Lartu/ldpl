@@ -142,7 +142,7 @@ PROCEDURE
                 return # We don't want this to run forever!
             end if
             display "[myLocalVar starts at " myLocalVar "!"
-            store executions in myLocalVar
+            in myLocalVar store executions
             call myRecursiveSub
             display "I'm execution n°" myLocalVar "!]"
     end sub

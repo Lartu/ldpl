@@ -63,9 +63,9 @@ Use a declared `TEXT` variable to capture the output. Plain `EXECUTE` runs
 the command and discards its standard output. Pass only commands you trust.
 The system shell interprets the text.
 
-## `EXECUTE _ AND STORE OUTPUT IN _`
+## `IN _ EXECUTE AND STORE OUTPUT OF _`
 
-The `EXECUTE - AND STORE OUTPUT IN` executes the specified command and stores any resulting text in the passed variable.
+This form runs the command and stores its standard output as text.
 
 **Syntax:**
 
@@ -73,9 +73,9 @@ The `EXECUTE - AND STORE OUTPUT IN` executes the specified command and stores an
 IN <TEXT-VAR> EXECUTE AND STORE OUTPUT OF <TEXT or TEXT-VAR>
 ```
 
-## `EXECUTE _ AND STORE EXIT CODE IN _`
+## `IN _ EXECUTE AND STORE EXIT CODE OF _`
 
-The `EXECUTE - AND STORE EXIT CODE IN` executes the specified command and stores the exit code in the passed variable.
+This form runs the command and stores its exit code as a number.
 
 **Syntax:**
 
@@ -93,7 +93,7 @@ The `ACCEPT UNTIL EOF` statement accepts input from standard input until an EOF 
 ACCEPT <TEXT-VAR> UNTIL EOF
 ```
 
-## `LOAD FILE _ IN _`
+## `IN _ LOAD FILE _`
 
 
 The `LOAD FILE` statement loads the contents of a file into a text variable.

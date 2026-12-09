@@ -132,6 +132,95 @@ static bool has_expression_punctuation(const string &source)
     return false;
 }
 
+// Match old spellings only to give people a line they can paste in.
+static bool matches_retired_statement(const vector<string> &tokens,
+                                      const char *pattern)
+{
+    istringstream words(pattern);
+    string word;
+    size_t index = 0;
+    while (words >> word)
+    {
+        if (index == tokens.size() || (word != "$" && word != tokens[index]))
+            return false;
+        ++index;
+    }
+    return index == tokens.size();
+}
+
+static void suggest_destination_first(const vector<string> &tokens,
+                                      const code_location &where)
+{
+    static const char *const retired_statements[] = {
+        "STORE $ IN $",
+        "MODULO $ BY $ IN $",
+        "RAISE $ TO $ IN $",
+        "LOG $ IN $",
+        "SIN $ IN $",
+        "COS $ IN $",
+        "TAN $ IN $",
+        "ADD $ AND $ IN $",
+        "SUBTRACT $ FROM $ IN $",
+        "MULTIPLY $ BY $ IN $",
+        "DIVIDE $ BY $ IN $",
+        "GET RANDOM IN $",
+        "FLOOR $ IN $",
+        "CEIL $ IN $",
+        "GET CHARACTER AT $ FROM $ IN $",
+        "GET LENGTH OF $ IN $",
+        "GET BYTE COUNT OF $ IN $",
+        "GET ASCII CHARACTER $ IN $",
+        "GET CHARACTER CODE OF $ IN $",
+        "STORE QUOTE IN $",
+        "STORE TRIMMED QUOTE IN $",
+        "LOAD FILE $ IN $",
+        "REPLACE $ FROM $ WITH $ IN $",
+        "GET INDEX OF $ FROM $ IN $",
+        "COUNT $ FROM $ IN $",
+        "SUBSTRING $ FROM $ LENGTH $ IN $",
+        "TRIM $ IN $",
+        "CONVERT $ TO UPPERCASE IN $",
+        "CONVERT $ TO LOWERCASE IN $",
+        "GET KEY COUNT OF $ IN $",
+        "GET KEYS OF $ IN $",
+        "SPLIT $ BY $ IN $",
+        "GET HOUR IN $",
+        "GET MINUTES IN $",
+        "GET SECONDS IN $",
+        "GET YEAR IN $",
+        "GET DAY IN $",
+        "GET MONTH IN $",
+        "GET EPOCH IN $",
+        "GET ELAPSED MILLISECONDS IN $",
+    };
+    for (const char *pattern : retired_statements)
+    {
+        if (matches_retired_statement(tokens, pattern))
+            badcode("Put the destination first. Write: IN " + tokens.back() +
+                        " " + join_tokens(tokens, 0, tokens.size() - 2),
+                    where);
+    }
+
+    string replacement;
+    if (matches_retired_statement(tokens, "COPY $ TO $"))
+        replacement = "IN " + tokens[3] + " COPY " + tokens[1];
+    else if (matches_retired_statement(tokens, "FIND $ IN $ INTO $"))
+        replacement = "IN " + tokens[5] + " FIND " + tokens[1] + " IN " + tokens[3];
+    else if (matches_retired_statement(tokens, "JOIN $ AND $ IN $"))
+        replacement = "IN " + tokens[5] + " JOIN " + tokens[1] + " " + tokens[3];
+    else if (matches_retired_statement(tokens, "EXECUTE $ AND STORE OUTPUT IN $") ||
+             matches_retired_statement(tokens, "EXECUTE $ AND STORE EXIT CODE IN $"))
+        replacement = "IN " + tokens.back() + " EXECUTE " +
+                      join_tokens(tokens, 2, tokens.size() - 2) + " OF " + tokens[1];
+
+    if (!replacement.empty())
+        badcode("Put the destination first. Write: " + replacement, where);
+    if (matches_retired_statement(tokens, "IN $ JOIN $ AND $"))
+        badcode("Separate JOIN values with spaces. Write: IN " + tokens[1] +
+                    " JOIN " + tokens[3] + " " + tokens[5],
+                where);
+}
+
 // Compiles line per line
 void compile_line(vector<string> &tokens, compiler_state &state)
 {
@@ -578,19 +667,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
             badcode("SET expression type doesn't match its destination", state.where);
         state.add_code(get_c_variable(state, tokens[1]) + " = " + value.code + ";",
                        state.where);
-        return;
-    }
-    if (line_like("STORE $expression IN $var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("STORE statement outside PROCEDURE section", state.where);
-        // C++ Code
-        string lhand;
-        if (is_num_var(tokens[3], state))
-            lhand = get_c_number(state, tokens[1]);
-        else
-            lhand = get_c_string(state, tokens[1]);
-        state.add_code(get_c_variable(state, tokens[3]) + " = " + lhand + ";", state.where);
         return;
     }
     if (line_like("IN $var STORE $expression", tokens, state))
@@ -1049,18 +1125,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
     }
 
     // Arithmetic Statements
-    if (line_like("MODULO $num-expr BY $num-expr IN $num-var", tokens,
-                  state)) // TODO move this into the standard library
-    {
-        if (!in_procedure_section(state))
-            badcode("MODULO statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[5]) + " = modulo(" +
-                           get_c_expression(state, tokens[1]) + ", " +
-                           get_c_expression(state, tokens[3]) + ");",
-                       state.where);
-        return;
-    }
     if (line_like("IN $num-var MODULO $num-expr BY $num-expr", tokens,
                   state)) // TODO move this into the standard library
     {
@@ -1070,17 +1134,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         state.add_code(get_c_variable(state, tokens[1]) + " = modulo(" +
                            get_c_expression(state, tokens[3]) + ", " +
                            get_c_expression(state, tokens[5]) + ");",
-                       state.where);
-        return;
-    }
-    if (line_like("RAISE $num-expr TO $num-expr IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("RAISE statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[5]) + " = pow(((LdplNumber)" +
-                           get_c_expression(state, tokens[1]) + ").to_double(), ((LdplNumber)" +
-                           get_c_expression(state, tokens[3]) + ").to_double());",
                        state.where);
         return;
     }
@@ -1095,16 +1148,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                        state.where);
         return;
     }
-    if (line_like("LOG $num-expr IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("LOG statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[3]) + " = log(((LdplNumber)" +
-                           get_c_expression(state, tokens[1]) + ").to_double());",
-                       state.where);
-        return;
-    }
     if (line_like("IN $num-var LOG $num-expr", tokens, state))
     {
         if (!in_procedure_section(state))
@@ -1112,16 +1155,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         // C++ Code
         state.add_code(get_c_variable(state, tokens[1]) + " = log(((LdplNumber)" +
                            get_c_expression(state, tokens[3]) + ").to_double());",
-                       state.where);
-        return;
-    }
-    if (line_like("SIN $num-expr IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("SIN statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[3]) + " = sin(((LdplNumber)" +
-                           get_c_expression(state, tokens[1]) + ").to_double());",
                        state.where);
         return;
     }
@@ -1135,16 +1168,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                        state.where);
         return;
     }
-    if (line_like("COS $num-expr IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("COS statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[3]) + " = cos(((LdplNumber)" +
-                           get_c_expression(state, tokens[1]) + ").to_double());",
-                       state.where);
-        return;
-    }
     if (line_like("IN $num-var COS $num-expr", tokens, state))
     {
         if (!in_procedure_section(state))
@@ -1155,16 +1178,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                        state.where);
         return;
     }
-    if (line_like("TAN $num-expr IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("TAN statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[3]) + " = tan(((LdplNumber)" +
-                           get_c_expression(state, tokens[1]) + ").to_double());",
-                       state.where);
-        return;
-    }
     if (line_like("IN $num-var TAN $num-expr", tokens, state))
     {
         if (!in_procedure_section(state))
@@ -1172,17 +1185,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         // C++ Code
         state.add_code(get_c_variable(state, tokens[1]) + " = tan(((LdplNumber)" +
                            get_c_expression(state, tokens[3]) + ").to_double());",
-                       state.where);
-        return;
-    }
-    if (line_like("ADD $num-expr AND $num-expr IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("ADD statement outside PROCEDURE section", state.where);
-        // C Code
-        state.add_code(get_c_variable(state, tokens[5]) + " = " +
-                           get_c_expression(state, tokens[1]) + " + " +
-                           get_c_expression(state, tokens[3]) + ";",
                        state.where);
         return;
     }
@@ -1197,18 +1199,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                        state.where);
         return;
     }
-    if (line_like("SUBTRACT $num-expr FROM $num-expr IN $num-var", tokens,
-                  state))
-    {
-        if (!in_procedure_section(state))
-            badcode("SUBTRACT statement outside PROCEDURE section", state.where);
-        // C Code
-        state.add_code(get_c_variable(state, tokens[5]) + " = " +
-                           get_c_expression(state, tokens[3]) + " - " +
-                           get_c_expression(state, tokens[1]) + ";",
-                       state.where);
-        return;
-    }
     if (line_like("IN $num-var SUBTRACT $num-expr FROM $num-expr", tokens, state))
     {
         if (!in_procedure_section(state))
@@ -1216,17 +1206,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         // C Code
         state.add_code(get_c_variable(state, tokens[1]) + " = " +
                            get_c_expression(state, tokens[5]) + " - " +
-                           get_c_expression(state, tokens[3]) + ";",
-                       state.where);
-        return;
-    }
-    if (line_like("MULTIPLY $num-expr BY $num-expr IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("MULTIPLY statement outside PROCEDURE section", state.where);
-        // C Code
-        state.add_code(get_c_variable(state, tokens[5]) + " = " +
-                           get_c_expression(state, tokens[1]) + " * " +
                            get_c_expression(state, tokens[3]) + ";",
                        state.where);
         return;
@@ -1242,17 +1221,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                        state.where);
         return;
     }
-    if (line_like("DIVIDE $num-expr BY $num-expr IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("DIVIDE statement outside PROCEDURE section", state.where);
-        // C Code
-        state.add_code(get_c_variable(state, tokens[5]) + " = " +
-                           get_c_expression(state, tokens[1]) + " / " +
-                           get_c_expression(state, tokens[3]) + ";",
-                       state.where);
-        return;
-    }
     if (line_like("IN $num-var DIVIDE $num-expr BY $num-expr", tokens, state))
     {
         if (!in_procedure_section(state))
@@ -1261,15 +1229,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         state.add_code(get_c_variable(state, tokens[1]) + " = " +
                            get_c_expression(state, tokens[3]) + " / " +
                            get_c_expression(state, tokens[5]) + ";",
-                       state.where);
-        return;
-    }
-    if (line_like("GET RANDOM IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("RANDOM outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[3]) + " = get_random();",
                        state.where);
         return;
     }
@@ -1302,16 +1261,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                        state.where);
         return;
     }
-    if (line_like("FLOOR $num-var IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("FLOOR statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[3]) + " = floor(" +
-                           get_c_variable(state, tokens[1]) + ");",
-                       state.where);
-        return;
-    }
     if (line_like("IN $num-var FLOOR $num-var", tokens, state))
     {
         if (!in_procedure_section(state))
@@ -1319,16 +1268,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         // C++ Code
         state.add_code(get_c_variable(state, tokens[1]) + " = floor(" +
                            get_c_variable(state, tokens[3]) + ");",
-                       state.where);
-        return;
-    }
-    if (line_like("CEIL $num-var IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("CEIL statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[3]) + " = ceil(" +
-                           get_c_variable(state, tokens[1]) + ");",
                        state.where);
         return;
     }
@@ -1363,50 +1302,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
     }
 
     // Text Statements
-    if (line_like("JOIN $expression AND $expression IN $str-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("JOIN statement outside PROCEDURE section", state.where);
-        // C++ Code
-        if (tokens[5] == tokens[1])
-        {
-            // Optimization for appending
-            state.add_code(get_c_variable(state, tokens[5]) + " += " + get_c_string(state, tokens[3]) + ";", state.where);
-        }
-        else
-        {
-            state.add_code("join(" + get_c_string(state, tokens[1]) + ", " + get_c_string(state, tokens[3]) + ", " + get_c_string(state, tokens[5]) + ");", state.where);
-        }
-        return;
-    }
-    if (line_like("IN $str-var JOIN $expression AND $expression", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("IN/JOIN statement outside PROCEDURE section", state.where);
-        // C++ Code
-        if (tokens[5] == tokens[1])
-        {
-            // Optimization for appending
-            state.add_code(get_c_variable(state, tokens[1]) + " += " + get_c_string(state, tokens[5]) + ";", state.where);
-        }
-        else
-        {
-            state.add_code("join(" + get_c_string(state, tokens[3]) + ", " + get_c_string(state, tokens[5]) + ", " + get_c_string(state, tokens[1]) + ");", state.where);
-        }
-        return;
-    }
-    if (line_like("GET CHARACTER AT $num-expr FROM $str-expr IN $str-var", tokens,
-                  state))
-    {
-        if (!in_procedure_section(state))
-            badcode("GET CHARACTER statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[7]) + " = charat(" +
-                           get_c_expression(state, tokens[5]) + ", " +
-                           get_c_expression(state, tokens[3]) + ");",
-                       state.where);
-        return;
-    }
     if (line_like("IN $str-var GET CHARACTER AT $num-expr FROM $str-expr", tokens,
                   state))
     {
@@ -1419,33 +1314,13 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                        state.where);
         return;
     }
-    if (line_like("GET LENGTH OF $str-expr IN $expression", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("GET LENGTH OF outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[5]) + " = ((graphemedText)" +
-                           get_c_expression(state, tokens[3]) + ").size();",
-                       state.where);
-        return;
-    }
-    if (line_like("IN $num-var GET LENGTH OF $expression", tokens, state))
+    if (line_like("IN $num-var GET LENGTH OF $str-expr", tokens, state))
     {
         if (!in_procedure_section(state))
             badcode("IN/GET LENGTH OF outside PROCEDURE section", state.where);
         // C++ Code
         state.add_code(get_c_variable(state, tokens[1]) + " = ((graphemedText)" +
                            get_c_expression(state, tokens[5]) + ").size();",
-                       state.where);
-        return;
-    }
-    if (line_like("GET BYTE COUNT OF $expression IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("GET BYTE COUNT OF outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[6]) + " = ((graphemedText)" +
-                           get_c_expression(state, tokens[4]) + ").str_rep().length();",
                        state.where);
         return;
     }
@@ -1456,17 +1331,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         // C++ Code
         state.add_code(get_c_variable(state, tokens[1]) + " = ((graphemedText)" +
                            get_c_expression(state, tokens[6]) + ").str_rep().length();",
-                       state.where);
-        return;
-    }
-    if (line_like("GET ASCII CHARACTER $num-expr IN $str-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("GET ASCII CHARACTER statement outside PROCEDURE section",
-                    state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[5]) + " = getAsciiChar(" +
-                           get_c_expression(state, tokens[3]) + ");",
                        state.where);
         return;
     }
@@ -1481,17 +1345,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                        state.where);
         return;
     }
-    if (line_like("GET CHARACTER CODE OF $expression IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("GET CHARACTER CODE OF statement outside PROCEDURE section",
-                    state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[6]) + " = get_char_num(" +
-                           get_c_expression(state, tokens[4]) + ");",
-                       state.where);
-        return;
-    }
     if (line_like("IN $num-var GET CHARACTER CODE OF $expression", tokens, state))
     {
         if (!in_procedure_section(state))
@@ -1503,16 +1356,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                        state.where);
         return;
     }
-    if (line_like("STORE QUOTE IN $str-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("STORE QUOTE IN statement outside PROCEDURE section",
-                    state.where);
-        state.open_quote = true;
-        // C++ Code. More strings will get emitted
-        state.add_code(get_c_variable(state, tokens[3]) + " = \"\"", state.where);
-        return;
-    }
     if (line_like("IN $str-var STORE QUOTE", tokens, state))
     {
         if (!in_procedure_section(state))
@@ -1521,17 +1364,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         state.open_quote = true;
         // C++ Code. More strings will get emitted
         state.add_code(get_c_variable(state, tokens[1]) + " = \"\"", state.where);
-        return;
-    }
-    if (line_like("STORE TRIMMED QUOTE IN $str-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("STORE TRIMMED QUOTE IN statement outside PROCEDURE section",
-                    state.where);
-        state.open_quote = true;
-        state.trim_quote_lines = true;
-        // C++ Code. More strings will get emitted
-        state.add_code(get_c_variable(state, tokens[4]) + " = \"\"", state.where);
         return;
     }
     if (line_like("IN $str-var STORE TRIMMED QUOTE", tokens, state))
@@ -1646,17 +1478,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                        state.where);
         return;
     }
-    if (line_like("EXECUTE $str-expr AND STORE OUTPUT IN $str-var", tokens,
-                  state))
-    {
-        if (!in_procedure_section(state))
-            badcode("EXECUTE outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[6]) + " = exec(" +
-                           get_c_char_array(state, tokens[1]) + ");",
-                       state.where);
-        return;
-    }
     if (line_like("IN $str-var EXECUTE AND STORE OUTPUT OF $str-expr", tokens,
                   state))
     {
@@ -1665,17 +1486,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         // C++ Code
         state.add_code(get_c_variable(state, tokens[1]) + " = exec(" +
                            get_c_char_array(state, tokens[7]) + ");",
-                       state.where);
-        return;
-    }
-    if (line_like("EXECUTE $str-expr AND STORE EXIT CODE IN $num-var", tokens,
-                  state))
-    {
-        if (!in_procedure_section(state))
-            badcode("EXECUTE outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[7]) + " = exec_exit_code(" +
-                           get_c_char_array(state, tokens[1]) + ");",
                        state.where);
         return;
     }
@@ -1696,16 +1506,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
             badcode("ACCEPT statement outside PROCEDURE section", state.where);
         // C++ Code
         state.add_code(get_c_variable(state, tokens[1]) + " = input_until_eof();",
-                       state.where);
-        return;
-    }
-    if (line_like("LOAD FILE $expression IN $str-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("LOAD FILE statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code("load_file(" + get_c_expression(state, tokens[2]) + ", " +
-                           get_c_variable(state, tokens[4]) + ");",
                        state.where);
         return;
     }
@@ -1739,20 +1539,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                        state.where);
         return;
     }
-    if (line_like("REPLACE $expression FROM $expression WITH $expression IN $str-var",
-                  tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("REPLACE statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(
-            get_c_variable(state, tokens[7]) + " = str_replace(((graphemedText)" +
-                get_c_expression(state, tokens[3]) + ").str_rep(), ((graphemedText)" +
-                get_c_expression(state, tokens[1]) + ").str_rep(), ((graphemedText)" +
-                get_c_expression(state, tokens[5]) + ").str_rep());",
-            state.where);
-        return;
-    }
     if (line_like("IN $str-var REPLACE $expression FROM $expression WITH $expression",
                   tokens, state))
     {
@@ -1767,18 +1553,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
             state.where);
         return;
     }
-    if (line_like("GET INDEX OF $expression FROM $expression IN $num-var", tokens,
-                  state))
-    {
-        if (!in_procedure_section(state))
-            badcode("GET INDEX OF statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[7]) + " = utf8GetIndexOf(" +
-                           get_c_expression(state, tokens[5]) + ", " +
-                           get_c_expression(state, tokens[3]) + ");",
-                       state.where);
-        return;
-    }
     if (line_like("IN $num-var GET INDEX OF $expression FROM $expression", tokens,
                   state))
     {
@@ -1791,17 +1565,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                        state.where);
         return;
     }
-    if (line_like("COUNT $expression FROM $expression IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("COUNT statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[5]) + " = utf8Count(" +
-                           get_c_expression(state, tokens[3]) + ", " +
-                           get_c_expression(state, tokens[1]) + ");",
-                       state.where);
-        return;
-    }
     if (line_like("IN $num-var COUNT $expression FROM $expression", tokens, state))
     {
         if (!in_procedure_section(state))
@@ -1811,23 +1574,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                            get_c_expression(state, tokens[5]) + ", " +
                            get_c_expression(state, tokens[3]) + ");",
                        state.where);
-        return;
-    }
-    if (line_like(
-            "SUBSTRING $expression FROM $expression LENGTH $expression IN $str-var",
-            tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("SUBSTRING statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code("joinvar_mutex.lock();");
-        state.add_code("joinvar = " + get_c_expression(state, tokens[1]) + ";",
-                       state.where);
-        state.add_code(get_c_variable(state, tokens[7]) + " = joinvar.substr(((LdplNumber)" +
-                           get_c_expression(state, tokens[3]) + ").to_size_t(), ((LdplNumber)" +
-                           get_c_expression(state, tokens[5]) + ").to_size_t());",
-                       state.where);
-        state.add_code("joinvar_mutex.unlock();");
         return;
     }
     if (line_like("IN $str-var SUBSTRING $expression FROM $expression LENGTH $expression",
@@ -1846,16 +1592,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         state.add_code("joinvar_mutex.unlock();");
         return;
     }
-    if (line_like("TRIM $str-expr IN $str-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("TRIM statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[3]) + " = trimCopy(" +
-                           get_c_expression(state, tokens[1]) + ");",
-                       state.where);
-        return;
-    }
     if (line_like("IN $str-var TRIM $str-expr", tokens, state))
     {
         if (!in_procedure_section(state))
@@ -1863,16 +1599,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         // C++ Code
         state.add_code(get_c_variable(state, tokens[1]) + " = trimCopy(" +
                            get_c_expression(state, tokens[3]) + ");",
-                       state.where);
-        return;
-    }
-    if (line_like("CONVERT $str-expr TO UPPERCASE IN $str-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("CONVERT statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[5]) + " = toUpperCopy(" +
-                           get_c_expression(state, tokens[1]) + ");",
                        state.where);
         return;
     }
@@ -1886,16 +1612,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                        state.where);
         return;
     }
-    if (line_like("CONVERT $str-expr TO LOWERCASE IN $str-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("CONVERT statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[5]) + " = toLowerCopy(" +
-                           get_c_expression(state, tokens[1]) + ");",
-                       state.where);
-        return;
-    }
     if (line_like("IN $str-var CONVERT $str-expr TO LOWERCASE", tokens, state))
     {
         if (!in_procedure_section(state))
@@ -1906,30 +1622,30 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                        state.where);
         return;
     }
-    bool find_scalar = line_like("FIND $expression IN $list INTO $num-var", tokens, state);
+    bool find_scalar = line_like("IN $num-var FIND $expression IN $list", tokens, state);
     bool find_aggregate = !find_scalar &&
-                          line_like("FIND $anyVar IN $list INTO $num-var", tokens, state);
+                          line_like("IN $num-var FIND $anyVar IN $list", tokens, state);
     if (find_scalar || find_aggregate)
     {
         if (!in_procedure_section(state))
             badcode("FIND statement outside PROCEDURE section", state.where);
         vector<unsigned int> value_type;
-        if (is_number(tokens[1])) value_type = {1};
-        else if (is_string(tokens[1])) value_type = {2};
-        else value_type = variable_type(tokens[1], state);
-        vector<unsigned int> element_type = variable_type(tokens[3], state);
+        if (is_number(tokens[3])) value_type = {1};
+        else if (is_string(tokens[3])) value_type = {2};
+        else value_type = variable_type(tokens[3], state);
+        vector<unsigned int> element_type = variable_type(tokens[5], state);
         element_type.pop_back();
         if (value_type != element_type)
             badcode("FIND value type doesn't match LIST element type", state.where);
-        string list = get_c_variable(state, tokens[3]) + ".inner_collection";
+        string list = get_c_variable(state, tokens[5]) + ".inner_collection";
         string iterator = state.new_collection_temp();
-        string value = get_c_expression(state, tokens[1]);
+        string value = get_c_expression(state, tokens[3]);
         if (value_type == vector<unsigned int>{1}) value = "(ldpl_number)" + value;
         else if (value_type == vector<unsigned int>{2}) value = "(graphemedText)" + value;
         state.add_code("auto " + iterator + " = std::find(" + list + ".begin(), " +
                            list + ".end(), " + value + ");",
                        state.where);
-        state.add_code(get_c_variable(state, tokens[5]) + " = " + iterator + " == " +
+        state.add_code(get_c_variable(state, tokens[1]) + " = " + iterator + " == " +
                            list + ".end() ? -1 : std::distance(" + list +
                            ".begin(), " + iterator + ");",
                        state.where);
@@ -1986,10 +1702,10 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                        state.where);
         return;
     }
-    if (line_like("COPY $anyVar TO $anyVar", tokens, state))
+    if (line_like("IN $anyVar COPY $anyVar", tokens, state))
     {
-        vector<unsigned int> source_type = variable_type(tokens[1], state);
-        vector<unsigned int> destination_type = variable_type(tokens[3], state);
+        vector<unsigned int> source_type = variable_type(tokens[3], state);
+        vector<unsigned int> destination_type = variable_type(tokens[1], state);
         bool aggregate = is_structure_type(source_type, state) ||
                          (!source_type.empty() &&
                           (source_type.back() == 3 || source_type.back() == 4));
@@ -1997,8 +1713,8 @@ void compile_line(vector<string> &tokens, compiler_state &state)
             badcode("COPY requires matching structure or collection types", state.where);
         if (!in_procedure_section(state))
             badcode("COPY statement outside PROCEDURE section", state.where);
-        state.add_code(get_c_variable(state, tokens[3]) + " = " +
-                           get_c_variable(state, tokens[1]) + ";",
+        state.add_code(get_c_variable(state, tokens[1]) + " = " +
+                           get_c_variable(state, tokens[3]) + ";",
                        state.where);
         return;
     }
@@ -2012,31 +1728,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
             state.where);
         return;
     }
-    if (line_like("COPY $collection TO $collection", tokens, state))
-    {
-        if (variable_type(tokens[1], state) == variable_type(tokens[3], state))
-        {
-            if (!in_procedure_section(state))
-                badcode("COPY statement outside PROCEDURE section", state.where);
-            // C++ Code
-            state.add_code(get_c_variable(state, tokens[3]) + ".inner_collection = " +
-                               get_c_variable(state, tokens[1]) +
-                               ".inner_collection;",
-                           state.where);
-            return;
-        }
-    }
-    if (line_like("GET KEY COUNT OF $map IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("GET KEY COUNT statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[6]) + " = " +
-                           get_c_variable(state, tokens[4]) +
-                           ".inner_collection.size();",
-                       state.where);
-        return;
-    }
     if (line_like("IN $num-var GET KEY COUNT OF $map", tokens, state))
     {
         if (!in_procedure_section(state))
@@ -2045,16 +1736,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         state.add_code(get_c_variable(state, tokens[1]) + " = " +
                            get_c_variable(state, tokens[6]) +
                            ".inner_collection.size();",
-                       state.where);
-        return;
-    }
-    if (line_like("GET KEYS OF $map IN $str-list", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("GET KEYS statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code("get_indices(" + get_c_variable(state, tokens[5]) + ", " +
-                           get_c_variable(state, tokens[3]) + ");",
                        state.where);
         return;
     }
@@ -2140,18 +1821,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
             badcode("List - Value type mismatch", state.where);
         }
     }
-    if (line_like("GET LENGTH OF $list IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("GET LENGTH OF (list) statement outside PROCEDURE section",
-                    state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[5]) + " = " +
-                           get_c_variable(state, tokens[3]) +
-                           ".inner_collection.size();",
-                       state.where);
-        return;
-    }
     if (line_like("IN $num-var GET LENGTH OF $list", tokens, state))
     {
         if (!in_procedure_section(state))
@@ -2195,17 +1864,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
             state.where);
         return;
     }
-    if (line_like("SPLIT $expression BY $expression IN $str-list", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("SPLIT statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code("utf8_split_list(" + get_c_variable(state, tokens[5]) + ", " +
-                           get_c_expression(state, tokens[1]) + ", " +
-                           get_c_expression(state, tokens[3]) + ");",
-                       state.where);
-        return;
-    }
     if (line_like("IN $str-list SPLIT $expression BY $expression", tokens, state))
     {
         if (!in_procedure_section(state))
@@ -2217,41 +1875,15 @@ void compile_line(vector<string> &tokens, compiler_state &state)
                        state.where);
         return;
     }
-    if (line_like("GET HOUR IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("GET HOUT statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code("ldpl_time_mutex.lock();");
-        state.add_code("time(&ldpl_time);");
-        state.add_code(
-            get_c_variable(state, tokens[3]) + " = localtime(&ldpl_time)->tm_hour;",
-            state.where);
-        state.add_code("ldpl_time_mutex.unlock();");
-        return;
-    }
     if (line_like("IN $num-var GET HOUR", tokens, state))
     {
         if (!in_procedure_section(state))
-            badcode("IN/GET HOUT statement outside PROCEDURE section", state.where);
+            badcode("IN/GET HOUR statement outside PROCEDURE section", state.where);
         // C++ Code
         state.add_code("ldpl_time_mutex.lock();");
         state.add_code("time(&ldpl_time);");
         state.add_code(
             get_c_variable(state, tokens[1]) + " = localtime(&ldpl_time)->tm_hour;",
-            state.where);
-        state.add_code("ldpl_time_mutex.unlock();");
-        return;
-    }
-    if (line_like("GET MINUTES IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("GET MINUTES statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code("ldpl_time_mutex.lock();");
-        state.add_code("time(&ldpl_time);");
-        state.add_code(
-            get_c_variable(state, tokens[3]) + " = localtime(&ldpl_time)->tm_min;",
             state.where);
         state.add_code("ldpl_time_mutex.unlock();");
         return;
@@ -2269,19 +1901,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         state.add_code("ldpl_time_mutex.unlock();");
         return;
     }
-    if (line_like("GET SECONDS IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("GET SECONDS statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code("ldpl_time_mutex.lock();");
-        state.add_code("time(&ldpl_time);");
-        state.add_code(
-            get_c_variable(state, tokens[3]) + " = localtime(&ldpl_time)->tm_sec;",
-            state.where);
-        state.add_code("ldpl_time_mutex.unlock();");
-        return;
-    }
     if (line_like("IN $num-var GET SECONDS", tokens, state))
     {
         if (!in_procedure_section(state))
@@ -2292,19 +1911,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         state.add_code(
             get_c_variable(state, tokens[1]) + " = localtime(&ldpl_time)->tm_sec;",
             state.where);
-        state.add_code("ldpl_time_mutex.unlock();");
-        return;
-    }
-    if (line_like("GET YEAR IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("GET YEAR statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code("ldpl_time_mutex.lock();");
-        state.add_code("time(&ldpl_time);");
-        state.add_code(get_c_variable(state, tokens[3]) +
-                           " = localtime(&ldpl_time)->tm_year + 1900;",
-                       state.where);
         state.add_code("ldpl_time_mutex.unlock();");
         return;
     }
@@ -2321,19 +1927,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         state.add_code("ldpl_time_mutex.unlock();");
         return;
     }
-    if (line_like("GET DAY IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("GET DAY statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code("ldpl_time_mutex.lock();");
-        state.add_code("time(&ldpl_time);");
-        state.add_code(
-            get_c_variable(state, tokens[3]) + " = localtime(&ldpl_time)->tm_mday;",
-            state.where);
-        state.add_code("ldpl_time_mutex.unlock();");
-        return;
-    }
     if (line_like("IN $num-var GET DAY", tokens, state))
     {
         if (!in_procedure_section(state))
@@ -2347,19 +1940,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         state.add_code("ldpl_time_mutex.unlock();");
         return;
     }
-    if (line_like("GET MONTH IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("GET MONTH statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code("ldpl_time_mutex.lock();");
-        state.add_code("time(&ldpl_time);");
-        state.add_code(get_c_variable(state, tokens[3]) +
-                           " = localtime(&ldpl_time)->tm_mon + 1;",
-                       state.where);
-        state.add_code("ldpl_time_mutex.unlock();");
-        return;
-    }
     if (line_like("IN $num-var GET MONTH", tokens, state))
     {
         if (!in_procedure_section(state))
@@ -2369,18 +1949,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
         state.add_code("time(&ldpl_time);");
         state.add_code(get_c_variable(state, tokens[1]) +
                            " = localtime(&ldpl_time)->tm_mon + 1;",
-                       state.where);
-        state.add_code("ldpl_time_mutex.unlock();");
-        return;
-    }
-    if (line_like("GET EPOCH IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("GET EPOCH statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code("ldpl_time_mutex.lock();");
-        state.add_code("time(&ldpl_time);");
-        state.add_code(get_c_variable(state, tokens[3]) + " = ldpl_time;",
                        state.where);
         state.add_code("ldpl_time_mutex.unlock();");
         return;
@@ -2412,15 +1980,6 @@ void compile_line(vector<string> &tokens, compiler_state &state)
             badcode("DEREMENT statement outside PROCEDURE section", state.where);
         // C Code
         state.add_code(get_c_variable(state, tokens[1]) + " -= 1;",
-                       state.where);
-        return;
-    }
-    if (line_like("GET ELAPSED MILLISECONDS IN $num-var", tokens, state))
-    {
-        if (!in_procedure_section(state))
-            badcode("GET ELAPSED MILLISECONDS statement outside PROCEDURE section", state.where);
-        // C++ Code
-        state.add_code(get_c_variable(state, tokens[4]) + " = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - program_start_time).count();",
                        state.where);
         return;
     }
@@ -2540,6 +2099,8 @@ void compile_line(vector<string> &tokens, compiler_state &state)
             return;
         }
     }
+
+    suggest_destination_first(tokens, state.where);
 
     // Surface type-directed access errors instead of reducing them to the
     // otherwise-correct but unhelpful "Malformed statement" diagnostic.

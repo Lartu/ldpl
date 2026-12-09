@@ -1,13 +1,13 @@
 Lists keep items in order. Start with `PUSH` to add something, then use
 `list:0` to read the first item.
 
-## `FIND _ IN _ INTO _`
+## `IN _ FIND _ IN _`
 
 `FIND` stores the zero-based position of the first matching value, or `-1` if
 the value is absent. The value must have exactly the list's element type.
 
 ```ldpl
-FIND "cat" IN animals INTO position
+IN position FIND "cat" IN animals
 ```
 
 ## `REMOVE _ FROM _`
@@ -71,15 +71,17 @@ The `CLEAR` statement empties a LIST, thus deleting all its contents. The LIST i
 CLEAR <LIST>
 ```
 
-## `COPY _ TO _`
+## `IN _ COPY _`
 
-The `COPY - TO` statement copies all the elements of a LIST with their respective indices to another LIST **of the same type**. The original LIST is untouched, but the destination LIST is completely overwritten by the contents of the copied LIST and any elements that existed in it prior to the copy are deleted. In other words, the destination LIST is `CLEAR`ed before the copy.
+`IN destination COPY source` replaces the destination list with a copy
+of the source. Both lists must have the same type. Each item keeps its
+place in the copy.
 
 **Syntax:**
 
 ```ldpl
-COPY <TEXT-LIST> TO <TEXT-LIST>
-COPY <NUMBER-LIST> TO <NUMBER-LIST>
+IN <TEXT-LIST> COPY <TEXT-LIST>
+IN <NUMBER-LIST> COPY <NUMBER-LIST>
 ```
 
 **Example:**
@@ -91,14 +93,14 @@ DATA:
 PROCEDURE
 	PUSH "Hello there!" TO foo
 	PUSH "How are you?" TO foo
-	COPY foo TO bar
+	IN bar COPY foo
 	DISPLAY bar:0 " " bar:1 CRLF
 	# Will display "Hello there! How are you?"
 ```
 
 ## `IN _ GET LENGTH OF _`
 
-The `GET LENGTH OF - IN` statement stores the amount of elements stored in a LIST \(or, analogously, the length of the LIST\) into a numeric variable.
+`GET LENGTH OF` stores the number of items in a list.
 
 **Syntax:**
 

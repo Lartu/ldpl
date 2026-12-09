@@ -7,6 +7,7 @@ This file is generated from the chapters in `docs/`. Run `docs/build-single-file
 
 - [Introduction and compiler](#introduction)
 - [Your first program](#your-first-program)
+- [Reading older LDPL programs](#reading-older-ldpl-programs)
 - [Source code structure](#ldpl-source-code-structure)
 - [Naming](#naming)
 - [Data and variables](#data-and-variables)
@@ -95,6 +96,20 @@ you build an LDPL program. A regular build needs only `ldpl hello.ldpl`.
 
 Use `.ldpl` for LDPL source files. The compiler also recognizes the older
 `.lsc` extension when loading additional LDPL files.
+
+## Reading older LDPL programs
+
+If an older program puts the result variable at the end of a statement,
+move it to the front. That way you can scan a line and see right away
+where the answer will land. The compiler can suggest the new spelling.
+
+| Older code | How to write it now |
+| --- | --- |
+| `ADD price AND tax IN total` | `IN total ADD price AND tax` |
+| `STORE "Hello!" IN greeting` | `IN greeting STORE "Hello!"` |
+| `COPY guest TO backup` | `IN backup COPY guest` |
+| `FIND "cat" IN animals INTO position` | `IN position FIND "cat" IN animals` |
+| `JOIN first AND last IN name` | `IN name JOIN first last` |
 
 ---
 
@@ -524,7 +539,7 @@ PROCEDURE
 ```
 
 Values in lists can be stored and accessed just like any other variable
-(see the **store - in** statement for further details) using the `:` operator.
+(see `IN destination STORE value`) using the `:` operator.
 This operator indicates what index of the list we are writing to or reading
 from. Here we declare a `number list` and store the values `5` and `-10.2` in
 it, and then replace the number `5` by the number `890`:
@@ -537,7 +552,7 @@ PROCEDURE
   # 5 is stored in index 0 of myList
   push -10.2 to myList
   # -10.2 is stored in index 1 of myList
-  store 890 in myList:0
+  in myList:0 store 890
   # We store 890 in index 0 of myList, thus replacing the 5
 ```
 
@@ -552,12 +567,12 @@ could use a variable of the same type of that value. So, if you have something
 like this:
 
 ```ldpl
-store <number-variable or number> in <number-variable>
+in <number-variable> store <number-variable or number>
 ```
 
 You could use a `number list` with a defined sub-index \(for example, in the
 example above, `myList:0`\) where it says number-var, just like in
-the `store - in` examples in the code extracts above.
+the `STORE` examples above.
 
 In the **list statements** section, you'll find a collection of statements that
 can be used to work with lists.
@@ -574,7 +589,7 @@ data:
     foo is number map # This is a map
 
 PROCEDURE
-    store 19 in foo:"hi there!"
+    in foo:"hi there!" store 19
     display foo:"hi there!" lf
 ```
 
@@ -600,7 +615,7 @@ don't necessarily have to be positive integers. Any number, or even a string,
 can be a key.
 
 Values in maps can be stored and accessed just like any other variable
-(see the **store - in** statement for further details) using the `:` operator.
+(see `IN destination STORE value`) using the `:` operator.
 This operator indicates what key of the map we are writing to or reading from.
 Here we declare a `number map` and store the values `5` and `-10.2` in the
 keys `1` and `5`, respectively.
@@ -609,8 +624,8 @@ keys `1` and `5`, respectively.
 data:
   myMap is number map
 PROCEDURE
-  store 5 in myMap:1 #Stores 5 in key 1 of myMap
-  store -10.2 in myMap:5 #Stores -10.2 in key 5 of myMap
+  in myMap:1 store 5 #Stores 5 in key 1 of myMap
+  in myMap:5 store -10.2 #Stores -10.2 in key 5 of myMap
 ```
 
 As stated before, map keys don't always have to be constant numbers.
@@ -624,12 +639,12 @@ data:
   myVar is number
 
 PROCEDURE
-  store 17 in myVar
-  store 1 in myMap:"hello"
+  in myVar store 17
+  in myMap:"hello" store 1
   #Stores 1 in key "hello" of myMap
-  store 7 in myMap:myVar
+  in myMap:myVar store 7
   #Stores 7 in a key equal to the current value of myVar
-  store 3 in myMap:myOtherMap:4
+  in myMap:myOtherMap:4 store 3
   #Stores 3 in a key of equal value to the key of myMap with value equal to
   #key 4 of myOtherMap
 ```
@@ -645,11 +660,11 @@ use a variable of the same type of that value. So, if you have something like
 this:
 
 ```ldpl
-store <number-var or number> in <number-var>
+in <number-var> store <number-var or number>
 ```
 
 You could use a `number map` with a particular key where it says number-var,
-just like in the `store - in` examples in the code extracts above
+just like in the `STORE` examples above
 \(for example `myMap:"hello"`\).
 
 As you'll see in the **Default Variable Values** section, you can access
@@ -871,7 +886,7 @@ or map it selects an element. These accesses can be mixed freely:
 IN alice:name STORE "Alice"
 IN alice:address:city STORE "Córdoba"
 PUSH alice TO people
-COPY alice TO directory:"alice"
+IN directory:"alice" COPY alice
 PRINT people:0:address:city
 PRINT directory:"alice":name
 ```
@@ -890,8 +905,8 @@ have exactly the same structure type. Nested structures and containers are
 copied as well, so later changes to the source do not change the copy.
 
 ```ldpl
-COPY alice TO another-person
-COPY alice TO directory:"alice"
+IN another-person COPY alice
+IN directory:"alice" COPY alice
 ```
 
 Structures of the same type support equality and inequality conditions:
@@ -911,7 +926,7 @@ Assign a structure to a map element with `COPY`:
 
 ```ldpl
 PUSH alice TO people
-COPY alice TO directory:"alice"
+IN directory:"alice" COPY alice
 ```
 
 Structures can be procedure parameters and local variables. An ordinary
@@ -1114,7 +1129,7 @@ PROCEDURE
                 return # We don't want this to run forever!
             end if
             display "[myLocalVar starts at " myLocalVar "!"
-            store executions in myLocalVar
+            in myLocalVar store executions
             call myRecursiveSub
             display "I'm execution n°" myLocalVar "!]"
     end sub
@@ -1347,8 +1362,8 @@ The older space-separated form remains valid for simple output values.
 
 The `STORE` statement gives a number or text variable a new value. For
 example, `IN greeting STORE "Hello there!"` puts that text in `greeting`.
-The older `STORE "Hello there!" IN greeting` also works. To assign the
-result of a calculation, use `SET` as shown in [expressions](#expressions-and-returning-sub-procedures).
+To assign the result of a calculation, use `SET` as shown in
+[expressions](#expressions-and-returning-sub-procedures).
 
 **Syntax:**
 
@@ -1443,7 +1458,7 @@ DATA:
 	names IS TEXT LIST
 	length IS NUMBER
 PROCEDURE
-	GET LENGTH OF names IN length
+	IN length GET LENGTH OF names
 	IF length IS GREATER THAN 0 AND ( names:0 IS EQUAL TO "Alice" OR names:0 IS EQUAL TO "Bob" ) THEN
 		#Code
 	END IF
@@ -1465,7 +1480,7 @@ Use the same kind of condition as in `IF`.
 DATA:
 	name IS TEXT
 PROCEDURE
-	STORE "Mike" IN name
+	IN name STORE "Mike"
 	IF name IS equal to "John" THEN
 		DISPLAY "Hello there, John!" CRLF
 	ELSE IF name IS equal to "Mike" THEN
@@ -1982,9 +1997,9 @@ Use a declared `TEXT` variable to capture the output. Plain `EXECUTE` runs
 the command and discards its standard output. Pass only commands you trust.
 The system shell interprets the text.
 
-## `EXECUTE _ AND STORE OUTPUT IN _`
+## `IN _ EXECUTE AND STORE OUTPUT OF _`
 
-The `EXECUTE - AND STORE OUTPUT IN` executes the specified command and stores any resulting text in the passed variable.
+This form runs the command and stores its standard output as text.
 
 **Syntax:**
 
@@ -1992,9 +2007,9 @@ The `EXECUTE - AND STORE OUTPUT IN` executes the specified command and stores an
 IN <TEXT-VAR> EXECUTE AND STORE OUTPUT OF <TEXT or TEXT-VAR>
 ```
 
-## `EXECUTE _ AND STORE EXIT CODE IN _`
+## `IN _ EXECUTE AND STORE EXIT CODE OF _`
 
-The `EXECUTE - AND STORE EXIT CODE IN` executes the specified command and stores the exit code in the passed variable.
+This form runs the command and stores its exit code as a number.
 
 **Syntax:**
 
@@ -2012,7 +2027,7 @@ The `ACCEPT UNTIL EOF` statement accepts input from standard input until an EOF 
 ACCEPT <TEXT-VAR> UNTIL EOF
 ```
 
-## `LOAD FILE _ IN _`
+## `IN _ LOAD FILE _`
 
 
 The `LOAD FILE` statement loads the contents of a file into a text variable.
@@ -2105,7 +2120,9 @@ For example, `"你好"` has two characters and takes six bytes.
 
 ## `IN _ JOIN _`
 
-The `IN JOIN` statement concatenates two or more values and stores them in a TEXT variable. If any of those values is a number, it is converted to a string before concatenation.
+`IN destination JOIN` puts two or more values together as text. Separate
+the values with spaces. Numbers become text, and LDPL only adds spaces
+to the result if you include them yourself.
 
 **Syntax:**
 
@@ -2294,7 +2311,8 @@ PRINT template
 ## `IN _ GET INDEX OF _ FROM _`
 
 
-The `GET INDEX OF - FROM - IN` statement stores in a NUMBER variable the position of the first occurrence of a specified value in a string or TEXT variable. The first position of a string \(the first letter\) is considered to be the position number `0`. The value `-1` is stored if there are no occurrences.
+`GET INDEX OF` finds where a piece of text first appears. Counting starts
+at `0`. If the text is missing, the result is `-1`.
 
 **Syntax:**
 
@@ -2315,7 +2333,7 @@ PROCEDURE
 
 ## `IN _ COUNT _ FROM _`
 
-The `COUNT - FROM - IN` statement counts all the appearances of a string in another string and stores that value in a NUMBER variable.
+`COUNT` counts how many times one piece of text appears in another.
 
 **Syntax:**
 
@@ -2336,7 +2354,8 @@ PROCEDURE
 
 ## `IN _ SUBSTRING _ FROM _ LENGTH _`
 
-The `SUBSTRING - FROM - LENGTH - IN` statement extracts parts of a string, beginning at the character at the specified position and storing in the destination TEXT variable the specified number of characters.
+`SUBSTRING` copies a piece of text starting at a position you choose.
+Positions start at `0`. Use `LENGTH` to say how many characters to copy.
 
 **Syntax:**
 
@@ -2359,7 +2378,7 @@ PROCEDURE
 ## `IN _ TRIM _`
 
 
-The `TRIM - IN` statement removes whitespace from both sides of a string and stores the resulting string in a TEXT variable.
+`TRIM` removes whitespace from both ends of a piece of text.
 
 **Syntax:**
 
@@ -2432,9 +2451,9 @@ PROCEDURE
 > [Expressions and returning sub-procedures](#expressions-and-returning-sub-procedures). `IN ... SOLVE`
 > remains available for compatibility and simple numeric calculations.
 
-When a statement puts its answer in another variable, you can put that
+When a statement puts its answer in another variable, write that
 variable first. Read `IN total ADD price AND tax` as “put the sum of price
-and tax in total.” The older `ADD price AND tax IN total` also works.
+and tax in total.”
 
 ## `IN _ SOLVE _`
 
@@ -2504,7 +2523,7 @@ CEIL <NUMBER-VAR>
 
 ## `IN _ FLOOR _`
 
-The `FLOOR _ IN _` statement rounds down the value of NUMBER-VAR to the nearest lower integer
+The `IN destination FLOOR value` statement rounds the value down to an integer
 and stores the result in a NUMBER variable.
 
 **Syntax:**
@@ -2515,7 +2534,7 @@ IN <NUMBER-VAR> FLOOR <NUMBER-VAR>
 
 ## `IN _ CEIL _`
 
-The `CEIL _ IN _` statement rounds up the value of NUMBER-VAR to the nearest higher integer
+The `IN destination CEIL value` statement rounds the value up to an integer
 and stores the result in a NUMBER variable.
 
 **Syntax:**
@@ -2588,7 +2607,7 @@ IN <NUMBER-VAR> GET RANDOM
 
 ## `IN _ RAISE _ TO _`
 
-The `RAISE <a> TO <b> IN <c>` statement calculates `a^b` and stores the result in `c`.
+`IN result RAISE base TO exponent` raises the base to the given power.
 
 **Syntax:**
 
@@ -2598,7 +2617,7 @@ IN <NUMBER-VAR> RAISE <NUMBER-VAR or NUMBER> TO <NUMBER-VAR or NUMBER>
 
 ## `IN _ LOG _`
 
-The `LOG _ IN _` statement calculates the natural logarithm of a NUMBER and stores the result in a NUMBER variable.
+`LOG` calculates the natural logarithm of a number.
 
 **Syntax:**
 
@@ -2608,7 +2627,7 @@ IN <NUMBER-VAR> LOG <NUMBER-VAR or NUMBER>
 
 ## `IN _ SIN _`
 
-The `SIN _ IN _` statement calculates the sine of a NUMBER and stores the result in a NUMBER variable.
+`SIN` calculates the sine of an angle in radians.
 
 **Syntax:**
 
@@ -2618,7 +2637,7 @@ IN <NUMBER-VAR> SIN <NUMBER-VAR or NUMBER>
 
 ## `IN _ COS _`
 
-The `COS _ IN _` statement calculates the cosine of a NUMBER and stores the result in a NUMBER variable.
+`COS` calculates the cosine of an angle in radians.
 
 **Syntax:**
 
@@ -2628,7 +2647,7 @@ IN <NUMBER-VAR> COS <NUMBER-VAR or NUMBER>
 
 ## `IN _ TAN _`
 
-The `TAN _ IN _` statement calculates the tangent of a NUMBER and stores the result in a NUMBER variable.
+`TAN` calculates the tangent of an angle in radians.
 
 **Syntax:**
 
@@ -2663,13 +2682,13 @@ DECREMENT <NUMBER-VAR>
 Lists keep items in order. Start with `PUSH` to add something, then use
 `list:0` to read the first item.
 
-## `FIND _ IN _ INTO _`
+## `IN _ FIND _ IN _`
 
 `FIND` stores the zero-based position of the first matching value, or `-1` if
 the value is absent. The value must have exactly the list's element type.
 
 ```ldpl
-FIND "cat" IN animals INTO position
+IN position FIND "cat" IN animals
 ```
 
 ## `REMOVE _ FROM _`
@@ -2733,15 +2752,17 @@ The `CLEAR` statement empties a LIST, thus deleting all its contents. The LIST i
 CLEAR <LIST>
 ```
 
-## `COPY _ TO _`
+## `IN _ COPY _`
 
-The `COPY - TO` statement copies all the elements of a LIST with their respective indices to another LIST **of the same type**. The original LIST is untouched, but the destination LIST is completely overwritten by the contents of the copied LIST and any elements that existed in it prior to the copy are deleted. In other words, the destination LIST is `CLEAR`ed before the copy.
+`IN destination COPY source` replaces the destination list with a copy
+of the source. Both lists must have the same type. Each item keeps its
+place in the copy.
 
 **Syntax:**
 
 ```ldpl
-COPY <TEXT-LIST> TO <TEXT-LIST>
-COPY <NUMBER-LIST> TO <NUMBER-LIST>
+IN <TEXT-LIST> COPY <TEXT-LIST>
+IN <NUMBER-LIST> COPY <NUMBER-LIST>
 ```
 
 **Example:**
@@ -2753,14 +2774,14 @@ DATA:
 PROCEDURE
 	PUSH "Hello there!" TO foo
 	PUSH "How are you?" TO foo
-	COPY foo TO bar
+	IN bar COPY foo
 	DISPLAY bar:0 " " bar:1 CRLF
 	# Will display "Hello there! How are you?"
 ```
 
 ## `IN _ GET LENGTH OF _`
 
-The `GET LENGTH OF - IN` statement stores the amount of elements stored in a LIST \(or, analogously, the length of the LIST\) into a numeric variable.
+`GET LENGTH OF` stores the number of items in a list.
 
 **Syntax:**
 
@@ -2833,15 +2854,17 @@ The `CLEAR` statement empties a MAP, thus deleting all its contents. The MAP its
 CLEAR <MAP>
 ```
 
-## `COPY _ TO _`
+## `IN _ COPY _`
 
-The `COPY - TO` statement copies all the elements of a MAP with their respective keys to another MAP **of the same type**. The original MAP is untouched, but the destination MAP is completely overwritten by the contents of the copied MAP and any elements that existed in it prior to the copy are deleted. In other words, the destination MAP is `CLEAR`ed before the copy.
+`IN destination COPY source` replaces the destination map with a copy
+of the source. Both maps must have the same type. The copy keeps each
+key and its value.
 
 **Syntax:**
 
 ```ldpl
-COPY <TEXT-MAP> TO <TEXT-MAP>
-COPY <NUMBER-MAP> TO <NUMBER-MAP>
+IN <TEXT-MAP> COPY <TEXT-MAP>
+IN <NUMBER-MAP> COPY <NUMBER-MAP>
 ```
 
 **Example:**
@@ -2851,9 +2874,9 @@ DATA:
 	foo IS TEXT MAP
 	bar IS TEXT MAP
 PROCEDURE
-	STORE "Hello there!" IN foo:0
-	STORE "How are you?" IN foo:7
-	COPY foo TO bar
+	IN foo:0 STORE "Hello there!"
+	IN foo:7 STORE "How are you?"
+	IN bar COPY foo
 	DISPLAY bar:0 " " bar:7 CRLF
 	# Will display "Hello there! How are you?"
 ```
@@ -2861,7 +2884,7 @@ PROCEDURE
 
 ## `IN _ GET KEY COUNT OF _`
 
-The `GET KEY COUNT OF - IN` statement stores the amount of elements \(or, analogously, keys\) stored in a MAP into a numeric variable.
+`GET KEY COUNT OF` stores the number of keys in a map.
 
 **Syntax:**
 
@@ -2876,8 +2899,8 @@ DATA:
 	foo IS TEXT MAP
 	count IS NUMBER
 PROCEDURE
-	STORE "Hello there!" IN foo:0
-	STORE "How are you?" IN foo:7
+	IN foo:0 STORE "Hello there!"
+	IN foo:7 STORE "How are you?"
 	IN count GET KEY COUNT OF foo
 	DISPLAY count CRLF
 	# Will display 2
@@ -2902,11 +2925,11 @@ DATA:
 	foo IS TEXT MAP
 	bar IS TEXT LIST
 PROCEDURE
-	STORE "Hello there!" IN foo:0
-	STORE "How are you?" IN foo:7
-	STORE "I like cats" IN foo:"cat"
-	STORE "I love dogs" IN foo:"dog"
-	STORE "LDPL is nice" IN foo:3
+	IN foo:0 STORE "Hello there!"
+	IN foo:7 STORE "How are you?"
+	IN foo:"cat" STORE "I like cats"
+	IN foo:"dog" STORE "I love dogs"
+	IN foo:3 STORE "LDPL is nice"
 	IN bar GET KEYS OF foo
 ```
 
@@ -2944,7 +2967,7 @@ IN <number-var> GET YEAR
 
 ## `IN _ GET MONTH`
 
-The `get month in _` stores the current month number (1 - 12) in the passed number variable.
+`GET MONTH` stores the month as a number from 1 to 12.
 
 **Syntax:**
 
@@ -2954,7 +2977,7 @@ IN <number-var> GET MONTH
 
 ## `IN _ GET DAY`
 
-The `get day in _` stores the current day of the month (1 - 31) in the passed number variable.
+`GET DAY` stores the day of the month as a number from 1 to 31.
 
 **Syntax:**
 
@@ -2964,7 +2987,7 @@ IN <number-var> GET DAY
 
 ## `IN _ GET HOUR`
 
-The `get hour in _` stores the current hour in the passed number variable.
+`GET HOUR` stores the hour on a 24-hour clock.
 
 **Syntax:**
 
@@ -2974,7 +2997,7 @@ IN <number-var> GET HOUR
 
 ## `IN _ GET MINUTES`
 
-The `get minutes in _` stores the current minutes in the passed number variable.
+`GET MINUTES` stores the current minute.
 
 **Syntax:**
 
@@ -2984,7 +3007,7 @@ IN <number-var> GET MINUTES
 
 ## `IN _ GET SECONDS`
 
-The `get seconds in _` stores the current seconds in the passed number variable.
+`GET SECONDS` stores the current second.
 
 **Syntax:**
 
@@ -2994,7 +3017,7 @@ IN <number-var> GET SECONDS
 
 ## `IN _ GET EPOCH`
 
-The `get epoch in _` stores the current Unix time (the number of seconds that
+`GET EPOCH` stores the current Unix time (the number of seconds that
 have elapsed since the Unix epoch, that is the time 00:00:00 UTC on 1 January
 1970) in the passed number variable.
 
@@ -3006,7 +3029,8 @@ IN <number-var> GET EPOCH
 
 ## `IN _ GET ELAPSED MILLISECONDS`
 
-The `get elapsed milliseconds in _` stores the number of elapsed milliseconds since the program start in the passed number variable.
+`GET ELAPSED MILLISECONDS` tells you how many milliseconds have passed
+since your program started.
 
 **Syntax:**
 

@@ -176,7 +176,7 @@ PROCEDURE
 ```
 
 Values in lists can be stored and accessed just like any other variable
-(see the **store - in** statement for further details) using the `:` operator.
+(see `IN destination STORE value`) using the `:` operator.
 This operator indicates what index of the list we are writing to or reading
 from. Here we declare a `number list` and store the values `5` and `-10.2` in
 it, and then replace the number `5` by the number `890`:
@@ -189,7 +189,7 @@ PROCEDURE
   # 5 is stored in index 0 of myList
   push -10.2 to myList
   # -10.2 is stored in index 1 of myList
-  store 890 in myList:0
+  in myList:0 store 890
   # We store 890 in index 0 of myList, thus replacing the 5
 ```
 
@@ -204,12 +204,12 @@ could use a variable of the same type of that value. So, if you have something
 like this:
 
 ```ldpl
-store <number-variable or number> in <number-variable>
+in <number-variable> store <number-variable or number>
 ```
 
 You could use a `number list` with a defined sub-index \(for example, in the
 example above, `myList:0`\) where it says number-var, just like in
-the `store - in` examples in the code extracts above.
+the `STORE` examples above.
 
 In the **list statements** section, you'll find a collection of statements that
 can be used to work with lists.
@@ -226,7 +226,7 @@ data:
     foo is number map # This is a map
 
 PROCEDURE
-    store 19 in foo:"hi there!"
+    in foo:"hi there!" store 19
     display foo:"hi there!" lf
 ```
 
@@ -252,7 +252,7 @@ don't necessarily have to be positive integers. Any number, or even a string,
 can be a key.
 
 Values in maps can be stored and accessed just like any other variable
-(see the **store - in** statement for further details) using the `:` operator.
+(see `IN destination STORE value`) using the `:` operator.
 This operator indicates what key of the map we are writing to or reading from.
 Here we declare a `number map` and store the values `5` and `-10.2` in the
 keys `1` and `5`, respectively.
@@ -261,8 +261,8 @@ keys `1` and `5`, respectively.
 data:
   myMap is number map
 PROCEDURE
-  store 5 in myMap:1 #Stores 5 in key 1 of myMap
-  store -10.2 in myMap:5 #Stores -10.2 in key 5 of myMap
+  in myMap:1 store 5 #Stores 5 in key 1 of myMap
+  in myMap:5 store -10.2 #Stores -10.2 in key 5 of myMap
 ```
 
 As stated before, map keys don't always have to be constant numbers.
@@ -276,12 +276,12 @@ data:
   myVar is number
 
 PROCEDURE
-  store 17 in myVar
-  store 1 in myMap:"hello"
+  in myVar store 17
+  in myMap:"hello" store 1
   #Stores 1 in key "hello" of myMap
-  store 7 in myMap:myVar
+  in myMap:myVar store 7
   #Stores 7 in a key equal to the current value of myVar
-  store 3 in myMap:myOtherMap:4
+  in myMap:myOtherMap:4 store 3
   #Stores 3 in a key of equal value to the key of myMap with value equal to
   #key 4 of myOtherMap
 ```
@@ -297,11 +297,11 @@ use a variable of the same type of that value. So, if you have something like
 this:
 
 ```ldpl
-store <number-var or number> in <number-var>
+in <number-var> store <number-var or number>
 ```
 
 You could use a `number map` with a particular key where it says number-var,
-just like in the `store - in` examples in the code extracts above
+just like in the `STORE` examples above
 \(for example `myMap:"hello"`\).
 
 As you'll see in the **Default Variable Values** section, you can access

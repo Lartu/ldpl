@@ -26,7 +26,7 @@ IN <number-var> GET YEAR
 
 ## `IN _ GET MONTH`
 
-The `get month in _` stores the current month number (1 - 12) in the passed number variable.
+`GET MONTH` stores the month as a number from 1 to 12.
 
 **Syntax:**
 
@@ -36,7 +36,7 @@ IN <number-var> GET MONTH
 
 ## `IN _ GET DAY`
 
-The `get day in _` stores the current day of the month (1 - 31) in the passed number variable.
+`GET DAY` stores the day of the month as a number from 1 to 31.
 
 **Syntax:**
 
@@ -46,7 +46,7 @@ IN <number-var> GET DAY
 
 ## `IN _ GET HOUR`
 
-The `get hour in _` stores the current hour in the passed number variable.
+`GET HOUR` stores the hour on a 24-hour clock.
 
 **Syntax:**
 
@@ -56,7 +56,7 @@ IN <number-var> GET HOUR
 
 ## `IN _ GET MINUTES`
 
-The `get minutes in _` stores the current minutes in the passed number variable.
+`GET MINUTES` stores the current minute.
 
 **Syntax:**
 
@@ -66,7 +66,7 @@ IN <number-var> GET MINUTES
 
 ## `IN _ GET SECONDS`
 
-The `get seconds in _` stores the current seconds in the passed number variable.
+`GET SECONDS` stores the current second.
 
 **Syntax:**
 
@@ -76,7 +76,7 @@ IN <number-var> GET SECONDS
 
 ## `IN _ GET EPOCH`
 
-The `get epoch in _` stores the current Unix time (the number of seconds that
+`GET EPOCH` stores the current Unix time (the number of seconds that
 have elapsed since the Unix epoch, that is the time 00:00:00 UTC on 1 January
 1970) in the passed number variable.
 
@@ -88,7 +88,8 @@ IN <number-var> GET EPOCH
 
 ## `IN _ GET ELAPSED MILLISECONDS`
 
-The `get elapsed milliseconds in _` stores the number of elapsed milliseconds since the program start in the passed number variable.
+`GET ELAPSED MILLISECONDS` tells you how many milliseconds have passed
+since your program started.
 
 **Syntax:**
 

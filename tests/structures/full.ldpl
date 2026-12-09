@@ -21,23 +21,23 @@ directory IS MAP OF Person
 position IS NUMBER
 
 PROCEDURE
-STORE "Alice" IN alice:name
-STORE 40 IN alice:age
-STORE 34.6 IN alice:home:latitude
-STORE 58.4 IN alice:home:longitude
+IN alice:name STORE "Alice"
+IN alice:age STORE 40
+IN alice:home:latitude STORE 34.6
+IN alice:home:longitude STORE 58.4
 PUSH "Al" TO alice:aliases
 
 CALL HAVE-BIRTHDAY WITH alice
-COPY alice TO bob
+IN bob COPY alice
 IF alice = bob THEN
     DISPLAY "equal" LF
 END IF
 
 PUSH alice TO people
 PUSH alice TO legacy-people
-COPY people TO people-copy
-COPY bob TO directory:"bob"
-STORE 0 IN position
+IN people-copy COPY people
+IN directory:"bob" COPY bob
+IN position STORE 0
 DISPLAY people-copy:position:name " " directory:"bob":age LF
 
 FOR EACH current IN people DO
@@ -51,7 +51,7 @@ LOCAL DATA:
 next-age IS NUMBER
 snapshot IS Person
 PROCEDURE
-COPY person TO snapshot
+IN snapshot COPY person
 IN next-age SOLVE person:age + 1
-STORE next-age IN person:age
+IN person:age STORE next-age
 END SUB-PROCEDURE

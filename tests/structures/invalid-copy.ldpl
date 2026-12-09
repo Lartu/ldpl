@@ -11,4 +11,4 @@ person IS Person
 address IS Address
 
 PROCEDURE
-COPY person TO address
+IN address COPY person

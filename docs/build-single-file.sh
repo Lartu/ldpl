@@ -35,6 +35,7 @@ printf '%s\n\n' '## Contents' >> "$temporary"
 sed '' <<'CONTENTS' >> "$temporary"
 - [Introduction and compiler](#introduction)
 - [Your first program](#your-first-program)
+- [Reading older LDPL programs](#reading-older-ldpl-programs)
 - [Source code structure](#ldpl-source-code-structure)
 - [Naming](#naming)
 - [Data and variables](#data-and-variables)

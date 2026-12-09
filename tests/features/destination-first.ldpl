@@ -1,0 +1,54 @@
+DATA:
+    total IS NUMBER
+    rounded IS NUMBER
+    original IS LIST OF TEXT
+    backup IS LIST OF TEXT
+    message IS TEXT
+    position IS NUMBER
+
+PROCEDURE
+    IN total ADD 3 AND 5
+    IN rounded STORE 5.9
+    IN rounded FLOOR rounded
+    PRINT total " " rounded
+
+    IN total SUBTRACT 2 FROM rounded
+    DISPLAY total " "
+    IN total MULTIPLY total BY 5
+    DISPLAY total " "
+    IN total DIVIDE total BY 3
+    DISPLAY total " "
+    IN total MODULO total BY 2
+    PRINT total
+
+    IN message JOIN "hello, " "Ada"
+    IN message JOIN message "!"
+    PRINT message
+    PUSH "hello" TO original
+    PUSH "Ada" TO original
+    IN backup COPY original
+    CLEAR original
+    IN position FIND "Ada" IN backup
+    PRINT position
+    IN position GET LENGTH OF backup
+    DISPLAY position " "
+    IN position GET BYTE COUNT OF "你好"
+    PRINT position
+
+    IN message STORE QUOTE
+SUB example RETURNS TEXT
+    END QUOTE
+    PRINT message
+    IN message STORE TRIMMED QUOTE
+    SUB example RETURNS TEXT
+    END QUOTE
+    PRINT message
+
+    IN total EXECUTE AND STORE EXIT CODE OF "exit 0"
+    IN message EXECUTE AND STORE OUTPUT OF "printf OK"
+    PRINT total " " message
+
+    IN total GET YEAR
+    IF total > 2000 THEN
+        PRINT "clock works"
+    END IF

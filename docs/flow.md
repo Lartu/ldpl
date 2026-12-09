@@ -4,8 +4,8 @@
 
 The `STORE` statement gives a number or text variable a new value. For
 example, `IN greeting STORE "Hello there!"` puts that text in `greeting`.
-The older `STORE "Hello there!" IN greeting` also works. To assign the
-result of a calculation, use `SET` as shown in [expressions](expressions.md).
+To assign the result of a calculation, use `SET` as shown in
+[expressions](expressions.md).
 
 **Syntax:**
 
@@ -100,7 +100,7 @@ DATA:
 	names IS TEXT LIST
 	length IS NUMBER
 PROCEDURE
-	GET LENGTH OF names IN length
+	IN length GET LENGTH OF names
 	IF length IS GREATER THAN 0 AND ( names:0 IS EQUAL TO "Alice" OR names:0 IS EQUAL TO "Bob" ) THEN
 		#Code
 	END IF
@@ -122,7 +122,7 @@ Use the same kind of condition as in `IF`.
 DATA:
 	name IS TEXT
 PROCEDURE
-	STORE "Mike" IN name
+	IN name STORE "Mike"
 	IF name IS equal to "John" THEN
 		DISPLAY "Hello there, John!" CRLF
 	ELSE IF name IS equal to "Mike" THEN

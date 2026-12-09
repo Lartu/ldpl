@@ -11,15 +11,17 @@ The `CLEAR` statement empties a MAP, thus deleting all its contents. The MAP its
 CLEAR <MAP>
 ```
 
-## `COPY _ TO _`
+## `IN _ COPY _`
 
-The `COPY - TO` statement copies all the elements of a MAP with their respective keys to another MAP **of the same type**. The original MAP is untouched, but the destination MAP is completely overwritten by the contents of the copied MAP and any elements that existed in it prior to the copy are deleted. In other words, the destination MAP is `CLEAR`ed before the copy.
+`IN destination COPY source` replaces the destination map with a copy
+of the source. Both maps must have the same type. The copy keeps each
+key and its value.
 
 **Syntax:**
 
 ```ldpl
-COPY <TEXT-MAP> TO <TEXT-MAP>
-COPY <NUMBER-MAP> TO <NUMBER-MAP>
+IN <TEXT-MAP> COPY <TEXT-MAP>
+IN <NUMBER-MAP> COPY <NUMBER-MAP>
 ```
 
 **Example:**
@@ -29,9 +31,9 @@ DATA:
 	foo IS TEXT MAP
 	bar IS TEXT MAP
 PROCEDURE
-	STORE "Hello there!" IN foo:0
-	STORE "How are you?" IN foo:7
-	COPY foo TO bar
+	IN foo:0 STORE "Hello there!"
+	IN foo:7 STORE "How are you?"
+	IN bar COPY foo
 	DISPLAY bar:0 " " bar:7 CRLF
 	# Will display "Hello there! How are you?"
 ```
@@ -39,7 +41,7 @@ PROCEDURE
 
 ## `IN _ GET KEY COUNT OF _`
 
-The `GET KEY COUNT OF - IN` statement stores the amount of elements \(or, analogously, keys\) stored in a MAP into a numeric variable.
+`GET KEY COUNT OF` stores the number of keys in a map.
 
 **Syntax:**
 
@@ -54,8 +56,8 @@ DATA:
 	foo IS TEXT MAP
 	count IS NUMBER
 PROCEDURE
-	STORE "Hello there!" IN foo:0
-	STORE "How are you?" IN foo:7
+	IN foo:0 STORE "Hello there!"
+	IN foo:7 STORE "How are you?"
 	IN count GET KEY COUNT OF foo
 	DISPLAY count CRLF
 	# Will display 2
@@ -80,11 +82,11 @@ DATA:
 	foo IS TEXT MAP
 	bar IS TEXT LIST
 PROCEDURE
-	STORE "Hello there!" IN foo:0
-	STORE "How are you?" IN foo:7
-	STORE "I like cats" IN foo:"cat"
-	STORE "I love dogs" IN foo:"dog"
-	STORE "LDPL is nice" IN foo:3
+	IN foo:0 STORE "Hello there!"
+	IN foo:7 STORE "How are you?"
+	IN foo:"cat" STORE "I like cats"
+	IN foo:"dog" STORE "I love dogs"
+	IN foo:3 STORE "LDPL is nice"
 	IN bar GET KEYS OF foo
 ```
 

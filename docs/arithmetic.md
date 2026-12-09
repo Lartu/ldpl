@@ -4,9 +4,9 @@
 > [Expressions and returning sub-procedures](expressions.md). `IN ... SOLVE`
 > remains available for compatibility and simple numeric calculations.
 
-When a statement puts its answer in another variable, you can put that
+When a statement puts its answer in another variable, write that
 variable first. Read `IN total ADD price AND tax` as “put the sum of price
-and tax in total.” The older `ADD price AND tax IN total` also works.
+and tax in total.”
 
 ## `IN _ SOLVE _`
 
@@ -76,7 +76,7 @@ CEIL <NUMBER-VAR>
 
 ## `IN _ FLOOR _`
 
-The `FLOOR _ IN _` statement rounds down the value of NUMBER-VAR to the nearest lower integer
+The `IN destination FLOOR value` statement rounds the value down to an integer
 and stores the result in a NUMBER variable.
 
 **Syntax:**
@@ -87,7 +87,7 @@ IN <NUMBER-VAR> FLOOR <NUMBER-VAR>
 
 ## `IN _ CEIL _`
 
-The `CEIL _ IN _` statement rounds up the value of NUMBER-VAR to the nearest higher integer
+The `IN destination CEIL value` statement rounds the value up to an integer
 and stores the result in a NUMBER variable.
 
 **Syntax:**
@@ -160,7 +160,7 @@ IN <NUMBER-VAR> GET RANDOM
 
 ## `IN _ RAISE _ TO _`
 
-The `RAISE <a> TO <b> IN <c>` statement calculates `a^b` and stores the result in `c`.
+`IN result RAISE base TO exponent` raises the base to the given power.
 
 **Syntax:**
 
@@ -170,7 +170,7 @@ IN <NUMBER-VAR> RAISE <NUMBER-VAR or NUMBER> TO <NUMBER-VAR or NUMBER>
 
 ## `IN _ LOG _`
 
-The `LOG _ IN _` statement calculates the natural logarithm of a NUMBER and stores the result in a NUMBER variable.
+`LOG` calculates the natural logarithm of a number.
 
 **Syntax:**
 
@@ -180,7 +180,7 @@ IN <NUMBER-VAR> LOG <NUMBER-VAR or NUMBER>
 
 ## `IN _ SIN _`
 
-The `SIN _ IN _` statement calculates the sine of a NUMBER and stores the result in a NUMBER variable.
+`SIN` calculates the sine of an angle in radians.
 
 **Syntax:**
 
@@ -190,7 +190,7 @@ IN <NUMBER-VAR> SIN <NUMBER-VAR or NUMBER>
 
 ## `IN _ COS _`
 
-The `COS _ IN _` statement calculates the cosine of a NUMBER and stores the result in a NUMBER variable.
+`COS` calculates the cosine of an angle in radians.
 
 **Syntax:**
 
@@ -200,7 +200,7 @@ IN <NUMBER-VAR> COS <NUMBER-VAR or NUMBER>
 
 ## `IN _ TAN _`
 
-The `TAN _ IN _` statement calculates the tangent of a NUMBER and stores the result in a NUMBER variable.
+`TAN` calculates the tangent of an angle in radians.
 
 **Syntax:**
 

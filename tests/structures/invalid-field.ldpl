@@ -6,4 +6,4 @@ DATA:
 person IS Person
 
 PROCEDURE
-STORE "Alice" IN person:missing
+IN person:missing STORE "Alice"

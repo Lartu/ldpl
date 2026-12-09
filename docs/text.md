@@ -3,7 +3,9 @@ For example, `"你好"` has two characters and takes six bytes.
 
 ## `IN _ JOIN _`
 
-The `IN JOIN` statement concatenates two or more values and stores them in a TEXT variable. If any of those values is a number, it is converted to a string before concatenation.
+`IN destination JOIN` puts two or more values together as text. Separate
+the values with spaces. Numbers become text, and LDPL only adds spaces
+to the result if you include them yourself.
 
 **Syntax:**
 
@@ -192,7 +194,8 @@ PRINT template
 ## `IN _ GET INDEX OF _ FROM _`
 
 
-The `GET INDEX OF - FROM - IN` statement stores in a NUMBER variable the position of the first occurrence of a specified value in a string or TEXT variable. The first position of a string \(the first letter\) is considered to be the position number `0`. The value `-1` is stored if there are no occurrences.
+`GET INDEX OF` finds where a piece of text first appears. Counting starts
+at `0`. If the text is missing, the result is `-1`.
 
 **Syntax:**
 
@@ -213,7 +216,7 @@ PROCEDURE
 
 ## `IN _ COUNT _ FROM _`
 
-The `COUNT - FROM - IN` statement counts all the appearances of a string in another string and stores that value in a NUMBER variable.
+`COUNT` counts how many times one piece of text appears in another.
 
 **Syntax:**
 
@@ -234,7 +237,8 @@ PROCEDURE
 
 ## `IN _ SUBSTRING _ FROM _ LENGTH _`
 
-The `SUBSTRING - FROM - LENGTH - IN` statement extracts parts of a string, beginning at the character at the specified position and storing in the destination TEXT variable the specified number of characters.
+`SUBSTRING` copies a piece of text starting at a position you choose.
+Positions start at `0`. Use `LENGTH` to say how many characters to copy.
 
 **Syntax:**
 
@@ -257,7 +261,7 @@ PROCEDURE
 ## `IN _ TRIM _`
 
 
-The `TRIM - IN` statement removes whitespace from both sides of a string and stores the resulting string in a TEXT variable.
+`TRIM` removes whitespace from both ends of a piece of text.
 
 **Syntax:**
 

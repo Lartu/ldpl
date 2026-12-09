@@ -69,3 +69,17 @@ you build an LDPL program. A regular build needs only `ldpl hello.ldpl`.
 
 Use `.ldpl` for LDPL source files. The compiler also recognizes the older
 `.lsc` extension when loading additional LDPL files.
+
+## Reading older LDPL programs
+
+If an older program puts the result variable at the end of a statement,
+move it to the front. That way you can scan a line and see right away
+where the answer will land. The compiler can suggest the new spelling.
+
+| Older code | How to write it now |
+| --- | --- |
+| `ADD price AND tax IN total` | `IN total ADD price AND tax` |
+| `STORE "Hello!" IN greeting` | `IN greeting STORE "Hello!"` |
+| `COPY guest TO backup` | `IN backup COPY guest` |
+| `FIND "cat" IN animals INTO position` | `IN position FIND "cat" IN animals` |
+| `JOIN first AND last IN name` | `IN name JOIN first last` |

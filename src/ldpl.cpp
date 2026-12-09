@@ -107,8 +107,19 @@ static void predeclare_subprocedure_signatures(const vector<string> &lines,
         }
         vector<string> tokens;
         tokenize(line, tokens, state.where, true, ' ');
-        if (tokens.size() == 4 && tokens[0] == "STORE" && tokens[1] == "QUOTE" &&
-            tokens[2] == "IN")
+        // A quote can contain lines that look like sub-procedure declarations.
+        const bool starts_quote =
+            tokens.size() == 4 && tokens[0] == "IN" &&
+            tokens[2] == "STORE" && tokens[3] == "QUOTE";
+        const bool starts_trimmed_quote =
+            tokens.size() == 5 && tokens[0] == "IN" &&
+            tokens[2] == "STORE" && tokens[3] == "TRIMMED" && tokens[4] == "QUOTE";
+        const bool starts_old_quote =
+            (tokens.size() == 4 && tokens[0] == "STORE" &&
+             tokens[1] == "QUOTE" && tokens[2] == "IN") ||
+            (tokens.size() == 5 && tokens[0] == "STORE" &&
+             tokens[1] == "TRIMMED" && tokens[2] == "QUOTE" && tokens[3] == "IN");
+        if (starts_quote || starts_trimmed_quote || starts_old_quote)
         {
             in_quote = true;
             continue;

@@ -18,12 +18,12 @@ directory IS MAP OF Person
 index IS NUMBER
 
 PROCEDURE
-STORE "Alice" IN alice:name
-STORE 42 IN alice:age
-STORE "Rosario" IN alice:address:city
+IN alice:name STORE "Alice"
+IN alice:age STORE 42
+IN alice:address:city STORE "Rosario"
 PUSH "programmer" TO alice:tags
-COPY alice TO copy
+IN copy COPY alice
 PUSH alice TO people
-COPY alice TO directory:"alice"
-STORE 0 IN index
+IN directory:"alice" COPY alice
+IN index STORE 0
 DISPLAY people:index:name " lives in " directory:"alice":address:city LF

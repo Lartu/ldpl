@@ -40,7 +40,7 @@ PUSH MAKE-PERSON("Jo", 31) TO people
 DISPLAY people:0:name, LF
 DISPLAY people:1:name, LF
 
-STORE 10 IN original
+IN original STORE 10
 SET result TO INCREMENT-COPY(original)
 DISPLAY result, " ", original, LF
 SET result TO INCREMENT-REFERENCE(original)
@@ -131,8 +131,8 @@ age IS NUMBER
 LOCAL DATA:
 made IS Person
 PROCEDURE
-STORE name IN made:name
-STORE age IN made:age
+IN made:name STORE name
+IN made:age STORE age
 RETURN made
 END SUB-PROCEDURE
 

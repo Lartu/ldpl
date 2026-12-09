@@ -41,7 +41,7 @@ or map it selects an element. These accesses can be mixed freely:
 IN alice:name STORE "Alice"
 IN alice:address:city STORE "Córdoba"
 PUSH alice TO people
-COPY alice TO directory:"alice"
+IN directory:"alice" COPY alice
 PRINT people:0:address:city
 PRINT directory:"alice":name
 ```
@@ -60,8 +60,8 @@ have exactly the same structure type. Nested structures and containers are
 copied as well, so later changes to the source do not change the copy.
 
 ```ldpl
-COPY alice TO another-person
-COPY alice TO directory:"alice"
+IN another-person COPY alice
+IN directory:"alice" COPY alice
 ```
 
 Structures of the same type support equality and inequality conditions:
@@ -81,7 +81,7 @@ Assign a structure to a map element with `COPY`:
 
 ```ldpl
 PUSH alice TO people
-COPY alice TO directory:"alice"
+IN directory:"alice" COPY alice
 ```
 
 Structures can be procedure parameters and local variables. An ordinary
