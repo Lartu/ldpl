@@ -789,6 +789,7 @@ public:
     bool isNumber() const;
     double getNumber() const;
     graphemedText substr(size_t from, size_t count);
+    bool matches_at(size_t from, size_t count, const graphemedText &other);
     graphemedText &erase(size_t from, size_t count);
     graphemedText substr(size_t from);
     int compare(size_t from, size_t count, const graphemedText &other);
@@ -1111,6 +1112,15 @@ graphemedText graphemedText::substr(size_t from, size_t count)
     regenerateGraphemeIndex();
     count = std::min(count, length - from);
     return stringRep.substr(graphemeIndexMap[from], graphemeIndexMap[from + count] - graphemeIndexMap[from]);
+}
+
+// Compare a range of characters already checked by the caller.
+bool graphemedText::matches_at(size_t from, size_t count, const graphemedText &other)
+{
+    regenerateGraphemeIndex();
+    const size_t start = graphemeIndexMap[from];
+    const size_t bytes = graphemeIndexMap[from + count] - start;
+    return stringRep.compare(start, bytes, other.stringRep) == 0;
 }
 
 graphemedText &graphemedText::erase(size_t from, size_t count)
@@ -1803,33 +1813,29 @@ void write_file(graphemedText filename, graphemedText content)
 
 ldpl_number utf8GetIndexOf(graphemedText haystack, graphemedText needle)
 {
-    int lenHaystack = haystack.size();
-    int lenNeedle = needle.size();
-    if (lenHaystack < lenNeedle)
+    const size_t length = haystack.size();
+    const size_t match_length = needle.size();
+    if (match_length > length)
         return -1;
-    int i = 0;
-    while (i + lenNeedle <= lenHaystack)
+    for (size_t index = 0; index <= length - match_length; ++index)
     {
-        if (haystack.substr(i, lenNeedle) == needle)
-            return i;
-        ++i;
+        if (haystack.matches_at(index, match_length, needle))
+            return index;
     }
     return -1;
 }
 
 ldpl_number utf8Count(graphemedText haystack, graphemedText needle)
 {
-    int lenHaystack = haystack.size();
-    int lenNeedle = needle.size();
-    if (lenHaystack < lenNeedle)
+    const size_t length = haystack.size();
+    const size_t match_length = needle.size();
+    if (match_length > length)
         return 0;
-    int i = 0;
-    int count = 0;
-    while (i + lenNeedle <= lenHaystack)
+    size_t count = 0;
+    for (size_t index = 0; index <= length - match_length; ++index)
     {
-        if (haystack.substr(i, lenNeedle) == needle)
+        if (haystack.matches_at(index, match_length, needle))
             ++count;
-        ++i;
     }
     return count;
 }

@@ -1,0 +1,18 @@
+-- DATA --
+result IS NUMBER
+
+-- PROCEDURE --
+IN result COUNT "ana" FROM "banana"
+PRINT result
+IN result GET INDEX OF "你好" FROM "🦕你好"
+PRINT result
+IN result GET INDEX OF "好" FROM "你"
+PRINT result
+IN result GET INDEX OF "" FROM ""
+PRINT result
+IN result COUNT "" FROM "你好"
+PRINT result
+IN result COUNT "" FROM ""
+PRINT result
+IN result COUNT "你好" FROM "你"
+PRINT result

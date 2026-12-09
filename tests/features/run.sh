@@ -294,6 +294,22 @@ reject_old_spelling 'GET YEAR IN year' 'Write: IN YEAR GET YEAR'
 reject_old_spelling 'STORE TRIMMED QUOTE IN message' 'Write: IN MESSAGE STORE TRIMMED QUOTE'
 reject_old_spelling 'EXECUTE "pwd" AND STORE OUTPUT IN text' 'Write: IN TEXT EXECUTE AND STORE OUTPUT OF "pwd"'
 
+search_binary="$temporary_directory/text-search"
+"$compiler" "$test_directory/text-search.ldpl" -o="$search_binary"
+actual_output=$("$search_binary")
+expected_output='2
+1
+-1
+0
+3
+1
+0'
+if [ "$actual_output" != "$expected_output" ]; then
+    echo "Unexpected text search output:" >&2
+    printf '%s\n' "$actual_output" >&2
+    exit 1
+fi
+
 text_binary="$temporary_directory/text-cleanup"
 "$compiler" "$test_directory/text-cleanup.ldpl" -o="$text_binary"
 actual_output=$("$text_binary")

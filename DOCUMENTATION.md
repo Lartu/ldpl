@@ -2333,8 +2333,9 @@ PRINT template
 ## `IN _ GET INDEX OF _ FROM _`
 
 
-`GET INDEX OF` finds where a piece of text first appears. Counting starts
-at `0`. If the text is missing, the result is `-1`.
+`GET INDEX OF` finds where a piece of text first appears. It counts
+characters starting at `0`. If the text is missing, the result is `-1`.
+Searching for empty text gives `0`.
 
 **Syntax:**
 
@@ -2356,6 +2357,8 @@ PROCEDURE
 ## `IN _ COUNT _ FROM _`
 
 `COUNT` counts how many times one piece of text appears in another.
+Matches can overlap. For example, `"ana"` appears twice in `"banana"`.
+Empty text matches at every character boundary, including the end.
 
 **Syntax:**
 
