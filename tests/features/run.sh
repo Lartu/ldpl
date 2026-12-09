@@ -144,6 +144,21 @@ $expected_output" ]; then
     fi
 fi
 
+replace_binary="$temporary_directory/replace-text"
+"$compiler" "$test_directory/replace-text.ldpl" -o="$replace_binary"
+actual_output=$("$replace_binary")
+expected_output='x x
+unchanged
+[]
+Xab
+tea
+你好，LDPL'
+if [ "$actual_output" != "$expected_output" ]; then
+    echo "Unexpected REPLACE output:" >&2
+    printf '%s\n' "$actual_output" >&2
+    exit 1
+fi
+
 reject_old_spelling() {
     statement=$1
     replacement=$2

@@ -1530,6 +1530,9 @@ ldpl_number modulo(ldpl_number a, ldpl_number b)
 // https://stackoverflow.com/a/27658515
 graphemedText str_replace(string s, string find, string replace)
 {
+    if (find.empty())
+        return s;
+
     string result;
     size_t find_len = find.size();
     size_t pos, from = 0;

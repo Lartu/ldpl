@@ -2397,8 +2397,10 @@ in 'myTextVariable'.
 |                        'IN _ REPLACE _ FROM _ WITH _'                        |
 +------------------------------------------------------------------------------+
 
-The 'REPLACE' statement finds and replaces every occurrence of a value with
-another within a third value. The result is then stored in a TEXT variable.
+'REPLACE' makes a copy of the original text with each match replaced. It works
+from left to right, so matches cannot overlap. If the text to find is empty, you
+get the original text back. To remove a piece of text, use an empty replacement
+instead.
 
 Syntax:
 

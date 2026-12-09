@@ -1,0 +1,23 @@
+DATA:
+    result IS TEXT
+    search IS TEXT
+
+PROCEDURE
+    IN result REPLACE "cat" FROM "cat cat" WITH "x"
+    PRINT result
+
+    IN result REPLACE search FROM "unchanged" WITH "x"
+    PRINT result
+
+    IN result REPLACE "" FROM "" WITH "x"
+    PRINT "[" result "]"
+
+    IN result REPLACE "abab" FROM "ababab" WITH "X"
+    PRINT result
+
+    IN result STORE "tea leaf"
+    IN result REPLACE " leaf" FROM result WITH ""
+    PRINT result
+
+    IN result REPLACE "世界" FROM "你好，世界" WITH "LDPL"
+    PRINT result
