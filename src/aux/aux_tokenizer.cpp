@@ -1,84 +1,47 @@
-/* This file contains functions used to tokenize an LDPL source file */
-
-// +---------------------------------------------+
-// | TODO: comment and format this file properly |
-// +---------------------------------------------+
-
-// Tokenizes a line splitting by 'splitChar' with optional convertion of tokens
-// to uppercase (except in strings)
+// Split at delimiters outside strings. Keep quotes and escape sequences for C++.
 void tokenize(string &line, vector<string> &tokens, code_location &where,
-              bool uppercase, char splitChar)
+              bool uppercase, char delimiter)
 {
+  static const string valid_escapes = "\\\"0abtnvfre";
   bool in_string = false;
-  string current_token = "";
-  // For each letter in the line
-  for (unsigned int i = 0; i < line.size(); ++i)
+  string current_token;
+  for (size_t i = 0; i < line.size(); ++i)
   {
-    char letter = line[i];
-    if (letter == splitChar)
+    const char letter = line[i];
+    if (!in_string && letter == '#')
+      break;
+    if (!in_string && letter == delimiter)
     {
-      if (in_string)
-        current_token += letter;
-      else
-      {
-        if (current_token.size() > 0)
-          tokens.push_back(current_token);
-        current_token = "";
-      }
+      if (!current_token.empty())
+        tokens.push_back(current_token);
+      current_token.clear();
+      continue;
     }
-    else if (letter == '"')
+    if (letter == '"')
     {
       in_string = !in_string;
       current_token += letter;
     }
     else if (letter == '\\' && in_string)
     {
-      if (i < line.size() - 1)
-      {
-        char next_letter = line[++i];
-        switch (next_letter)
-        {
-        case '\\':
-        case '"':
-        case '0':
-        case 'a':
-        case 'b':
-        case 't':
-        case 'n':
-        case 'v':
-        case 'f':
-        case 'r':
-        case 'e':
-          current_token += "\\" + string(1, next_letter);
-          break;
-        default:
-          badcode("unknown escape sequence", where);
-        }
-      }
-      else
-        badcode("\\ found alone on a string", where);
-    }
-    else if (letter == '#') // Comment character
-    {
-      if (in_string)
-        current_token += letter;
-      else
-      {
-        if (current_token.size() > 0)
-          tokens.push_back(current_token);
-        return;
-      }
+      if (i + 1 == line.size())
+        badcode("Missing character after the backslash at the end of the line", where);
+      const char escaped = line[++i];
+      if (valid_escapes.find(escaped) == string::npos)
+        badcode("Unknown escape sequence \\" + string(1, escaped), where);
+      current_token += letter;
+      current_token += escaped;
     }
     else
     {
-      current_token += (uppercase && !in_string) ? toupper(letter) : letter;
-    }
-    if (i == line.size() - 1 && letter != splitChar)
-    {
-      if (in_string)
-        badcode("Unterminated string", where);
-      if (current_token.size() > 0)
-        tokens.push_back(current_token);
+      current_token += (uppercase && !in_string)
+                           ? static_cast<char>(std::toupper(static_cast<unsigned char>(letter)))
+                           : letter;
     }
   }
+
+  if (in_string)
+    badcode("Unterminated string. Add a closing double quote", where);
+  if (!current_token.empty())
+    tokens.push_back(current_token);
 }

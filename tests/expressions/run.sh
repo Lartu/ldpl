@@ -77,13 +77,15 @@ reject_case invalid-reference.ldpl "must be a mutable variable"
 reject_line() {
     source=$1
     line=$2
+    message=$3
     diagnostic="$temporary_directory/line.err"
     if printf '%s\n' "$source" | "$compiler" -c -r > /dev/null 2> "$diagnostic"; then
         echo "Expected a syntax error on line $line" >&2
         exit 1
     fi
-    if ! grep -F "standard input:$line" "$diagnostic" > /dev/null; then
-        echo "Wrong line number for syntax error:" >&2
+    if ! grep -F "standard input:$line" "$diagnostic" > /dev/null ||
+       ! grep -F "$message" "$diagnostic" > /dev/null; then
+        echo "Expected '$message' on line $line:" >&2
         cat "$diagnostic" >&2
         exit 1
     fi
@@ -91,11 +93,17 @@ reject_line() {
 
 reject_line '-- PROCEDURE --
 PRINT "A good line"
-PRINT "An unfinished string' 3
+PRINT "An unfinished string' 3 'Add a closing double quote'
 
 reject_line '-- PROCEDURE --
 SUB GREET
 PARAMETERS:
-name IS "An unfinished string' 4
+name IS "An unfinished string' 4 'Add a closing double quote'
+
+reject_line '-- PROCEDURE --
+PRINT "An unknown escape \q"' 2 'Unknown escape sequence \q'
+
+reject_line '-- PROCEDURE --
+PRINT "A trailing backslash \' 2 'Missing character after the backslash'
 
 echo "Expressions and returning procedure tests passed."
