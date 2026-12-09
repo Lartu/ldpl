@@ -1,0 +1,21 @@
+DATA:
+    number-read IS NUMBER
+    text-read IS TEXT
+
+PROCEDURE
+    IN number-read STORE 7
+    IN text-read STORE "waiting"
+    IN errorcode STORE 99
+    ACCEPT number-read
+    PRINT "number " number-read " " errorcode
+    IN errorcode STORE 99
+    ACCEPT text-read
+    PRINT "text [" text-read "] " errorcode
+
+    TRY
+        ACCEPT number-read
+        PRINT "unexpected input"
+    ON ERROR
+        PRINT "end of input " errorcode
+    END TRY
+    PRINT "number kept " number-read

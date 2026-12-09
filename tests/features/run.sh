@@ -92,6 +92,30 @@ printf '%s\n' 'PROCEDURE' 'DISPLAY "one" CRLF "two" LF' |
 printf 'one\r\ntwo\n' > "$temporary_directory/newline.expected"
 cmp "$temporary_directory/newline.expected" "$temporary_directory/newline.actual"
 
+input_binary="$temporary_directory/accept-input"
+"$compiler" "$test_directory/accept-input.ldpl" -o="$input_binary"
+actual_output=$(printf '%s\n' '12 apples' '1e999' ' 3.5 ' '' | "$input_binary")
+expected_output='Please enter a number: Please enter a number: number 3.5 0
+text [] 0
+end of input 1
+number kept 3.5'
+if [ "$actual_output" != "$expected_output" ]; then
+    echo "Unexpected ACCEPT output:" >&2
+    printf '%s\n' "$actual_output" >&2
+    exit 1
+fi
+
+actual_output=$("$input_binary" < /dev/null)
+expected_output='number 7 1
+text [waiting] 1
+end of input 1
+number kept 7'
+if [ "$actual_output" != "$expected_output" ]; then
+    echo "Unexpected ACCEPT output with empty input:" >&2
+    printf '%s\n' "$actual_output" >&2
+    exit 1
+fi
+
 reject_old_spelling() {
     statement=$1
     replacement=$2

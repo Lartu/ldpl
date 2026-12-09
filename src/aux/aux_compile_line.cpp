@@ -1460,13 +1460,8 @@ void compile_line(vector<string> &tokens, compiler_state &state)
     {
         if (!in_procedure_section(state))
             badcode("ACCEPT statement outside PROCEDURE section", state.where);
-        // C++ Code
-        if (is_num_var(tokens[1], state))
-            state.add_code(get_c_variable(state, tokens[1]) + " = input_number();",
-                           state.where);
-        else
-            state.add_code(get_c_variable(state, tokens[1]) + " = input_string();",
-                           state.where);
+        state.add_code("accept_input(" + get_c_variable(state, tokens[1]) + ");",
+                       state.where);
         return;
     }
     if (line_like("EXECUTE $str-expr", tokens, state))

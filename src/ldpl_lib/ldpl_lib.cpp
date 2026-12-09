@@ -1364,21 +1364,43 @@ void get_indices(ldpl_list<graphemedText> &dest, ldpl_vector<T> &source)
     }
 }
 
-ldpl_number input_number()
+static bool read_input_line(string &line)
 {
-    string s = "";
-    while (true)
+    if (getline(cin, line))
     {
-        getline(cin, s);
+        VAR_ERRORCODE = 0;
+        VAR_ERRORTEXT = "";
+        return true;
+    }
+    VAR_ERRORCODE = 1;
+    VAR_ERRORTEXT = cin.eof() ? "There is no more input." : "Could not read input.";
+    return false;
+}
+
+void accept_input(ldpl_number &destination)
+{
+    string line;
+    while (read_input_line(line))
+    {
         try
         {
-            ldpl_number num = stod(s);
-            return num;
+            size_t end = 0;
+            double number = stod(line, &end);
+            if (std::isfinite(number) && line.find_first_not_of(" \t\r\n\v\f", end) == string::npos)
+            {
+                destination = number;
+                return;
+            }
         }
-        catch (const invalid_argument &ia)
+        catch (const invalid_argument &)
         {
-            cout << "Redo from start: " << flush;
+            // Give the reader another chance after a non-number.
         }
+        catch (const out_of_range &)
+        {
+            // Give the reader another chance after a number we cannot store.
+        }
+        cout << "Please enter a number: " << flush;
     }
 }
 
@@ -1458,11 +1480,11 @@ LdplNumber::LdplNumber(const char *v)
     }
 }
 
-string input_string()
+void accept_input(ldpl_text &destination)
 {
-    string s = "";
-    getline(cin, s);
-    return s;
+    string line;
+    if (read_input_line(line))
+        destination = line;
 }
 
 string input_until_eof()

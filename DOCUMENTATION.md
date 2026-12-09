@@ -1969,7 +1969,15 @@ PRINT "Hello, " nameVariable "! This is a number -> " 89.1 " :)"
 
 ## `ACCEPT _`
 
-The `ACCEPT` command is used to gather input from the user. If a TEXT variable is specified, anything the user enters before pressing the 'return' key will be accepted. If a NUMBER variable is specified, the user must enter a number \(if any non-numeric key is entered, the error message "Redo from start" will be output and the ACCEPT command rerun\).
+`ACCEPT` reads one line into a variable. For `TEXT`, you get the line
+without its ending line break. A blank line is valid text. For `NUMBER`,
+LDPL asks again if the whole line cannot be read as a number.
+
+If the input closes before a usable line arrives, the variable keeps
+its previous value. `ACCEPT` sets `ERRORCODE` to `1` and explains what
+happened in `ERRORTEXT`. You can use [`TRY`](#safe-error-handling) to handle this,
+for example when someone closes the input or a file runs out of lines.
+A successful read clears both error variables.
 
 **Syntax:**
 
