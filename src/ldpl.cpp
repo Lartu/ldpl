@@ -263,7 +263,7 @@ void compile(vector<string> &lines, compiler_state &state)
             // ASCII Table
             if (token == "CRLF")
             {
-                token = "\"\\r\n\"";
+                token = "\"\\r\\n\"";
             }
             else if (token == "LF")
             {

@@ -60,4 +60,11 @@ reject_case invalid-module-constant.ldpl 'Cannot modify CONSTANT "UTIL:LIMIT"'
 reject_case invalid-sort.ldpl "SORT supports only LIST OF NUMBER and LIST OF TEXT"
 reject_case invalid-try.ldpl "a TRY block was not terminated"
 
+newline_binary="$temporary_directory/newline"
+printf '%s\n' 'PROCEDURE' 'DISPLAY "one" CRLF "two" LF' |
+    "$compiler" -c -o="$newline_binary"
+"$newline_binary" > "$temporary_directory/newline.actual"
+printf 'one\r\ntwo\n' > "$temporary_directory/newline.expected"
+cmp "$temporary_directory/newline.expected" "$temporary_directory/newline.actual"
+
 echo "Constants, error handling, modules, and collection tests passed."
