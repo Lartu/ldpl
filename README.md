@@ -39,8 +39,6 @@ LDPL is a full-fledged language that has been battle-tested in production system
 > [!IMPORTANT]
 > LDPL 5.2, *Happy Harpymimus*, is the version we're working on here.
 > If you're following the handbook in this repository, build from this checkout so the examples and compiler match.
->
-> The tidying-up list is done! The [handbook](DOCUMENTATION.md), [homepage source](website/index.html), and [little programs to try](examples/README.md) all live here now.
 
 ## LDPL Philosophy
 
