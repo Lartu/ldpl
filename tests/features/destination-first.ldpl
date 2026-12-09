@@ -3,6 +3,7 @@ DATA:
     rounded IS NUMBER
     original IS LIST OF TEXT
     backup IS LIST OF TEXT
+    numbers IS LIST OF NUMBER
     message IS TEXT
     position IS NUMBER
 
@@ -51,4 +52,15 @@ SUB example RETURNS TEXT
     IN total GET YEAR
     IF total > 2000 THEN
         PRINT "clock works"
+    END IF
+
+    IN message STORE "-15.5"
+    IN total STORE message
+    PRINT total
+    IN total STORE "no number here"
+    PRINT total
+
+    PUSH -15.5 TO numbers
+    IF message IN numbers THEN
+        PRINT "number found"
     END IF

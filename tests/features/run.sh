@@ -196,7 +196,10 @@ hello, Ada!
 SUB example RETURNS TEXT
 SUB example RETURNS TEXT
 0 OK
-clock works'
+clock works
+-15.5
+0
+number found'
 if [ "$actual_output" != "$expected_output" ]; then
     echo "Unexpected destination-first output:" >&2
     printf '%s\n' "$actual_output" >&2

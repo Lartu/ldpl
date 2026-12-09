@@ -1409,7 +1409,7 @@ void accept_input(ldpl_number &destination)
 
 ldpl_number to_number(graphemedText textNumber)
 {
-    ldpl_number new_number = ldpl_number(textNumber);
+    return ldpl_number(textNumber);
 }
 LdplNumber::LdplNumber(string v)
 {

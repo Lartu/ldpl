@@ -17,8 +17,9 @@ IN <variable> STORE <number or text>
 **Type Conversion Notes:**
 
 If the value to be stored is NUMBER and it's to be stored in a TEXT variable,
-the value will be converted to text, so `15` will be turned into `"15"`. If the
-destination is a NUMBER, use a numeric value. See [expressions](expressions.md)
+the value will be converted to text, so `15` will be turned into `"15"`.
+`STORE` can also read a number from text. For example, `IN price STORE "15"`
+stores the number `15` if `price` is a NUMBER. See [expressions](expressions.md)
 for which types you can combine in a calculation.
 
 ## `IF _ IS _ THEN`
