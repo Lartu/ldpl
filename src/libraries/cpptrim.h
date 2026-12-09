@@ -9,12 +9,12 @@ void trim(std::string& line) {
   if (line.size() == 0) return;
 
   // If the string has only one character
-  if (line.size() == 1 && !std::isspace(line[0])) return;
+  if (line.size() == 1 && !std::isspace(static_cast<unsigned char>(line[0]))) return;
 
   // Left trim
   int first = 0;
   for (unsigned int i = 0; i < line.size(); ++i) {
-    if (!std::isspace(line[i])) {
+    if (!std::isspace(static_cast<unsigned char>(line[i]))) {
       first = i;
       break;
     }
@@ -23,7 +23,7 @@ void trim(std::string& line) {
   // Right trim
   int last = 0;
   for (unsigned int i = line.size() - 1; i >= 0; --i) {
-    if (!std::isspace(line[i])) {
+    if (!std::isspace(static_cast<unsigned char>(line[i]))) {
       last = i + 1;
       break;
     }

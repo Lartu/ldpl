@@ -31,24 +31,29 @@
 // | --- Main Aux Functions --- |
 // +----------------------------+
 
+static vector<string> read_source_lines(istream &source)
+{
+    vector<string> lines;
+    string line;
+    while (getline(source, line))
+    {
+        if (!line.empty() && line.back() == '\r')
+            line.pop_back();
+        lines.push_back(line);
+    }
+    return lines;
+}
+
 void load_and_compile(string &filename, compiler_state &state)
 {
     // -- Loads a file and sends it to compilation --
     filename = expandHomeDirectory(filename);
     state.where.current_file = filename;
-    // Accept input from stdin
     ifstream file(filename);
     // Fail if the file couldn't be loaded
     if (!file.is_open())
         error("The file '" + filename + "' couldn't be loaded.");
-    // Get file contents
-    vector<string> lines;
-    string line = "";
-    while (getline(file, line))
-    {
-        replace_whitespace(line);
-        lines.push_back(line);
-    }
+    vector<string> lines = read_source_lines(file);
     bullet_msg("Compiling " + filename);
     compile(lines, state);
 }
@@ -56,17 +61,19 @@ void load_and_compile(string &filename, compiler_state &state)
 void accept_and_compile(compiler_state &state)
 {
     // -- Accepts LDPL source code via standard input and sends it to compilation
-    // -- Get file contents
-    vector<string> lines;
     state.where.current_file = "standard input";
-    string line = "";
-    while (getline(cin, line))
-    {
-        replace_whitespace(line);
-        lines.push_back(line);
-    }
+    vector<string> lines = read_source_lines(cin);
     bullet_msg("Compiling");
     compile(lines, state);
+}
+
+static bool ends_quote(string line)
+{
+    replace_whitespace(line);
+    trim(line);
+    for (char &letter : line)
+        letter = static_cast<char>(toupper(static_cast<unsigned char>(letter)));
+    return line == "END QUOTE";
 }
 
 static void predeclare_subprocedure_signatures(const vector<string> &lines,
@@ -77,15 +84,13 @@ static void predeclare_subprocedure_signatures(const vector<string> &lines,
     for (size_t i = procedure_line + 1; i < lines.size(); ++i)
     {
         string line = lines[i];
-        trim(line);
         if (in_quote)
         {
-            string upper_line;
-            for (char character : line)
-                upper_line += toupper(static_cast<unsigned char>(character));
-            if (upper_line == "END QUOTE") in_quote = false;
+            if (ends_quote(line)) in_quote = false;
             continue;
         }
+        replace_whitespace(line);
+        trim(line);
         vector<string> tokens;
         code_location declaration_location{state.where.current_file, static_cast<int>(i + 1)};
         tokenize(line, tokens, declaration_location, true, ' ');
@@ -132,6 +137,7 @@ static void predeclare_subprocedure_signatures(const vector<string> &lines,
         if (j < lines.size())
         {
             string section_line = lines[j];
+            replace_whitespace(section_line);
             trim(section_line);
             vector<string> section_tokens;
             code_location section_location{state.where.current_file, static_cast<int>(j + 1)};
@@ -144,6 +150,7 @@ static void predeclare_subprocedure_signatures(const vector<string> &lines,
                 for (++j; j < lines.size(); ++j)
                 {
                     string parameter_line = lines[j];
+                    replace_whitespace(parameter_line);
                     trim(parameter_line);
                     vector<string> parameter_tokens;
                     code_location parameter_location{state.where.current_file, static_cast<int>(j + 1)};
@@ -213,42 +220,34 @@ void compile(vector<string> &lines, compiler_state &state)
 
         if (state.open_quote)
         {
-            // Check for END QUOTE first
-            if (line.size() >= 9 /*&& (line[0] == 'E' || line[0] == 'e')*/)
+            if (ends_quote(line))
             {
-                string upper = "";
-                for (char c : line)
-                    upper += toupper(c);
-                trim(upper);
-                if (upper == "END QUOTE")
-                {
-                    state.open_quote = false;
-                    state.trim_quote_lines = false;
-                    // Kill final newline. Programs can add crlf if needed.
-                    string &prev = state.current_subprocedure != ""
-                                       ? state.subroutine_code.back()
-                                       : state.output_code.back();
-                    size_t pos = prev.rfind("\\n");
-                    if (pos != string::npos)
-                        prev.erase(pos, 2);
-                    prev += ";";
-                    continue;
-                }
+                state.open_quote = false;
+                state.trim_quote_lines = false;
+                string &last = state.current_subprocedure != ""
+                                   ? state.subroutine_code.back()
+                                   : state.output_code.back();
+                const size_t newline = last.rfind("\\n");
+                if (newline != string::npos)
+                    last.erase(newline, 2);
+                last += ";";
+                continue;
             }
 
-            // No END QUOTE, emit the line as C++
-            if (!state.trim_quote_lines)
-            {
-                state.add_code("\"\" \"" + escape_c_quotes(escape_c_backslashes(line)) + "\\n\"", state.where);
-            }
-            else
-            {
+            if (state.trim_quote_lines)
                 trim(line);
-                state.add_code("\"\" \"" + escape_c_quotes(escape_c_backslashes(line)) + "\\n\"", state.where);
+            escape_c_quotes(escape_c_backslashes(line));
+            size_t carriage_return = line.find('\r');
+            while (carriage_return != string::npos)
+            {
+                line.replace(carriage_return, 1, "\\r");
+                carriage_return = line.find('\r', carriage_return + 2);
             }
+            state.add_code("\"\" \"" + line + "\\n\"", state.where);
             continue;
         }
 
+        replace_whitespace(line);
         trim(line);
         // Split line in various tokens
         vector<string> tokens;
@@ -416,7 +415,7 @@ void compile(vector<string> &lines, compiler_state &state)
             (tokens.size() == 1 && tokens[0] == "TRY") ||
             (tokens.size() == 2 && tokens[0] == "ON" && tokens[1] == "ERROR") ||
             (tokens.size() == 2 && tokens[0] == "END" && tokens[1] == "TRY");
-        if (state.try_body_depth > 0 && state.error_handler_depth == 0 &&
+        if (!state.open_quote && state.try_body_depth > 0 && state.error_handler_depth == 0 &&
             !error_boundary)
             state.add_code("if (VAR_ERRORCODE != 0) throw ldpl_error_signal();",
                            state.where);

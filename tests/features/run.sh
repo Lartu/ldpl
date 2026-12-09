@@ -102,6 +102,23 @@ printf '%s\n' 'PROCEDURE' 'DISPLAY "one" CRLF "two" LF' |
 printf 'one\r\ntwo\n' > "$temporary_directory/newline.expected"
 cmp "$temporary_directory/newline.expected" "$temporary_directory/newline.actual"
 
+quote_source="$temporary_directory/quotes.ldpl"
+quote_binary="$temporary_directory/quotes"
+printf '%b\r\n' '-- DATA --' 'message\tIS TEXT' '-- PROCEDURE --' \
+    'TRY' '    IN message STORE QUOTE' '\tOne\t"two"  ' \
+    'Three\rFour' '\tend\tquote' '    PRINT "[" message "]"' \
+    'ON ERROR' '    PRINT "unexpected error"' 'END TRY' \
+    'IN message STORE TRIMMED QUOTE' '\tFive\tSix\t ' 'END QUOTE' \
+    'PRINT "[" message "]"' 'IN message STORE QUOTE' 'END QUOTE' \
+    'PRINT "[" message "]"' > "$quote_source"
+printf '[\tOne\t"two"  \nThree\rFour]\n[Five\tSix]\n[]\n' > "$temporary_directory/quotes.expected"
+"$compiler" "$quote_source" -o="$quote_binary"
+"$quote_binary" > "$temporary_directory/quotes.actual"
+cmp "$temporary_directory/quotes.expected" "$temporary_directory/quotes.actual"
+"$compiler" -c -o="$quote_binary" < "$quote_source"
+"$quote_binary" > "$temporary_directory/quotes.actual"
+cmp "$temporary_directory/quotes.expected" "$temporary_directory/quotes.actual"
+
 input_binary="$temporary_directory/accept-input"
 "$compiler" "$test_directory/accept-input.ldpl" -o="$input_binary"
 actual_output=$(printf '%s\n' '12 apples' '1e999' ' 3.5 ' '' | "$input_binary")

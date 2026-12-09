@@ -3,7 +3,7 @@
 void replace_whitespace(string &code) {
   // -- Replaces all whitespace within string --
   for (char &c : code) {
-    if (isspace(c)) {
+    if (isspace(static_cast<unsigned char>(c))) {
       c = ' ';
     }
   }

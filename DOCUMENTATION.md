@@ -2300,8 +2300,10 @@ Multi-byte characters \(like emojis and non-ASCII characters\) cannot be parsed 
 
 Use `IN destination STORE QUOTE` to put several lines in a single text
 variable. Finish the block with `END QUOTE` on its own line. You can type
-double quotes directly inside the block. The ending line break is dropped.
-Use `IN destination STORE TRIMMED QUOTE` to trim the edges of each line.
+double quotes directly inside the block, and LDPL keeps spaces and tabs
+as you typed them. Line breaks between lines become `LF`. The ending
+line break is dropped. Use `IN destination STORE TRIMMED QUOTE` to trim
+the edges of each line.
 
 **Syntax:**
 
