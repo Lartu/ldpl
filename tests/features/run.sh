@@ -370,6 +370,12 @@ expected_output='2
 0
 3
 1
+0
+[]
+[茶]
+[]
+[]
+你 🦕
 0'
 if [ "$actual_output" != "$expected_output" ]; then
     echo "Unexpected text search output:" >&2

@@ -2193,9 +2193,12 @@ LDPL is great!
 ## `IN _ SPLIT _ BY _`
 
 
-The `SPLIT` statement breaks up a single TEXT variable into multiple parts based on another TEXT variable and puts those parts into sub-indexes of a `TEXT LIST`, starting at the NUMBER `0` and incrementing by whole numbers. This allows you to break up a text sentence into multiple parts by splitting on spaces, for example. Or to split a file into lines by splitting on `"\n"`
+`SPLIT` breaks text at each separator and replaces the destination list
+with the parts in order. Try splitting on `" "` for words or `LF` for lines.
+A separator at either end or two separators in a row leaves an empty part.
+For example, splitting `"tea,,milk"` by `","` gives `"tea"`, `""`, and `"milk"`.
 
-To break TEXT into individual characters, split by the empty string of `""`.
+Use `""` as the separator to get one list item per character.
 
 **Syntax:**
 

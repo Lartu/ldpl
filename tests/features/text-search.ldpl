@@ -1,5 +1,7 @@
 -- DATA --
 result IS NUMBER
+parts IS LIST OF TEXT
+part IS TEXT
 
 -- PROCEDURE --
 IN result COUNT "ana" FROM "banana"
@@ -15,4 +17,15 @@ PRINT result
 IN result COUNT "" FROM ""
 PRINT result
 IN result COUNT "你好" FROM "你"
+PRINT result
+
+PUSH "🦕::茶🦕::🦕::" TO parts
+IN parts SPLIT parts:0 BY "🦕::"
+FOR EACH part IN parts DO
+    PRINT "[" part "]"
+REPEAT
+IN parts SPLIT "你🦕" BY ""
+PRINT parts:0 " " parts:1
+IN parts SPLIT "" BY ""
+IN result GET LENGTH OF parts
 PRINT result

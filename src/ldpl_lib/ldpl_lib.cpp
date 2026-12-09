@@ -1835,50 +1835,36 @@ graphemedText trimCopy(graphemedText text)
     return line.substr(first, last - first + 1);
 }
 
-void utf8_split_list(ldpl_list<graphemedText> &result, graphemedText haystack, graphemedText needle)
+void utf8_split_list(ldpl_list<graphemedText> &result, graphemedText text, graphemedText separator)
 {
-    result.inner_collection.clear();
-    const int lenHaystack = haystack.size();
-    const int lenNeedle = needle.size();
-    if (lenNeedle > 0)
+    auto &parts = result.inner_collection;
+    parts.clear();
+    const size_t length = text.size();
+    const size_t separator_length = separator.size();
+    if (separator_length == 0)
     {
-        int i = 0;
-        int last_start = 0;
-        bool success = false;
-        while (i + lenNeedle <= lenHaystack)
-        {
-            success = true;
-            for (size_t x = 0; x < lenNeedle; ++x)
-            {
-                if (haystack[i + x] != needle[x])
-                {
-                    success = false;
-                    break;
-                }
-            }
-            if (success)
-            {
+        parts.reserve(length);
+        for (size_t index = 0; index < length; ++index)
+            parts.emplace_back(text[index]);
+        return;
+    }
 
-                graphemedText token = haystack.substr(last_start, i - last_start);
-                result.inner_collection.push_back(token);
-                i += lenNeedle;
-                last_start = i;
-            }
-            else
-            {
-                ++i;
-            }
-        }
-        // Grab everything after the last needle
-        graphemedText token = haystack.substr(last_start, lenHaystack - last_start);
-        result.inner_collection.push_back(token);
-    }
-    else
+    size_t part_start = 0;
+    size_t index = 0;
+    while (separator_length <= length - index)
     {
-        // Split into individual characters
-        for (int i = 0; i < lenHaystack; i++)
-            result.inner_collection.push_back(haystack[i]);
+        if (text.matches_at(index, separator_length, separator))
+        {
+            parts.push_back(text.substr(part_start, index - part_start));
+            index += separator_length;
+            part_start = index;
+        }
+        else
+        {
+            ++index;
+        }
     }
+    parts.push_back(text.substr(part_start, length - part_start));
 }
 
 // Stream insertion operator
